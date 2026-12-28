@@ -212,6 +212,26 @@
                         </div>
                     </div>
 
+                    <!-- INSPECTOR (Gris) y SUBINSPECTOR (Azul) encima de Salida 1 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-100 border border-slate-300 rounded-xl p-3 space-y-2">
+                            <p class="text-[11px] font-bold uppercase text-slate-800">Inspector</p>
+                            <div id="chips-inspector" class="flex flex-wrap gap-1.5"></div>
+                            <div class="flex gap-2">
+                                <input type="text" id="in-inspector" placeholder="Añadir inspector..." class="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none">
+                                <button type="button" onclick="agregarRolS1('inspector','in-inspector')" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold shrink-0">+ Añadir</button>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3 space-y-2">
+                            <p class="text-[11px] font-bold uppercase text-blue-900">Subinspector</p>
+                            <div id="chips-subinspector" class="flex flex-wrap gap-1.5"></div>
+                            <div class="flex gap-2">
+                                <input type="text" id="in-subinspector" placeholder="Añadir subinspector..." class="flex-1 min-w-0 rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-xs outline-none">
+                                <button type="button" onclick="agregarRolS1('subinspector','in-subinspector')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shrink-0">+ Añadir</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- SALIDA 1 -->
                     <div class="border-2 border-slate-900 rounded-2xl p-4 space-y-3">
                         <div class="flex items-center justify-between">
@@ -234,6 +254,22 @@
                                     <button type="button" onclick="agregarRolS1('conductor','in-s1-conductor')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0">+ Añadir</button>
                                 </div>
                             </div>
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+                                <p class="text-[11px] font-bold uppercase text-amber-900">Bomberos</p>
+                                <div id="chips-s1-bomberos" class="flex flex-wrap gap-1.5"></div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="in-s1-bomberos" placeholder="Añadir bombero..." class="flex-1 min-w-0 rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs outline-none">
+                                    <button type="button" onclick="agregarRolS1('bomberos','in-s1-bomberos')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0">+ Añadir</button>
+                                </div>
+                            </div>
+                            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+                                <p class="text-[11px] font-bold uppercase text-amber-900">AE</p>
+                                <div id="chips-s1-ae" class="flex flex-wrap gap-1.5"></div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="in-s1-ae" placeholder="Añadir AE..." class="flex-1 min-w-0 rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs outline-none">
+                                    <button type="button" onclick="agregarRolS1('ae','in-s1-ae')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0">+ Añadir</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -252,6 +288,14 @@
                                 <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
                                     <p class="text-[11px] font-bold uppercase text-amber-900">Conductor</p>
                                     <input type="text" id="s2-conductor" placeholder="Nombre o código..." class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs outline-none">
+                                </div>
+                                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+                                    <p class="text-[11px] font-bold uppercase text-amber-900">Bomberos</p>
+                                    <input type="text" id="s2-bomberos" placeholder="Nombre o código..." class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs outline-none">
+                                </div>
+                                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+                                    <p class="text-[11px] font-bold uppercase text-amber-900">AE</p>
+                                    <input type="text" id="s2-ae" placeholder="Nombre o código..." class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs outline-none">
                                 </div>
                             </div>
                         </div>
@@ -272,6 +316,14 @@
                                 <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
                                     <p class="text-[11px] font-bold uppercase text-amber-900">Conductor</p>
                                     <input type="text" id="s3-conductor" placeholder="Nombre o código..." class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs outline-none">
+                                </div>
+                                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+                                    <p class="text-[11px] font-bold uppercase text-amber-900">Bomberos</p>
+                                    <input type="text" id="s3-bomberos" placeholder="Nombre o código..." class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs outline-none">
+                                </div>
+                                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+                                    <p class="text-[11px] font-bold uppercase text-amber-900">AE</p>
+                                    <input type="text" id="s3-ae" placeholder="Nombre o código..." class="w-full rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 text-xs outline-none">
                                 </div>
                             </div>
                         </div>
@@ -525,6 +577,17 @@
         let tiposPractica = ['Incendio interior', 'Rescate en altura', 'Excarcelación', 'Sanitario / RCP', 'Bomba y mangueras'];
         let etSel = new Set(), tecSel = new Set(), vehSel = new Set(), pTipoSel = new Set(), pTecSel = new Set();
 
+        const rolesConfig = {
+            jefe: { cont: 'chips-s1-jefe', cls: 'bg-red-600 text-white border-red-600' },
+            conductor: { cont: 'chips-s1-conductor', cls: 'bg-amber-600 text-white border-amber-600' },
+            bomberos: { cont: 'chips-s1-bomberos', cls: 'bg-amber-600 text-white border-amber-600' },
+            ae: { cont: 'chips-s1-ae', cls: 'bg-amber-600 text-white border-amber-600' },
+            inspector: { cont: 'chips-inspector', cls: 'bg-slate-700 text-white border-slate-700' },
+            subinspector: { cont: 'chips-subinspector', cls: 'bg-blue-600 text-white border-blue-600' }
+        };
+        let rolesLista = JSON.parse(localStorage.getItem('guardiapps_roles_lista') || '{"jefe":[],"conductor":[],"bomberos":[],"ae":[],"inspector":[],"subinspector":[]}');
+        let rolesSel = { jefe: new Set(), conductor: new Set(), bomberos: new Set(), ae: new Set(), inspector: new Set(), subinspector: new Set() };
+
         window.onload = function () {
             const hoy = new Date().toISOString().slice(0, 10);
             const hora = new Date().toTimeString().slice(0, 5);
@@ -535,6 +598,7 @@
             renderChips('contenedor-chips-vehiculos', vehiculos, vehSel, 'chip-vehiculo-selected');
             renderChips('contenedor-chips-tipos-practica', tiposPractica, pTipoSel, 'chip-selected');
             renderChips('contenedor-chips-practica-tecnicas', tecnicas, pTecSel, 'chip-tecnica-selected');
+            Object.keys(rolesConfig).forEach(renderizarRolS1);
             cambiarPestana('nueva');
             actualizarTodo();
         };
@@ -601,6 +665,26 @@
                 etiquetas: Array.from(etSel),
                 tecnicas: Array.from(tecSel),
                 vehiculos: Array.from(vehSel),
+                inspector: Array.from(rolesSel.inspector),
+                subinspector: Array.from(rolesSel.subinspector),
+                s1: {
+                    jefe: Array.from(rolesSel.jefe),
+                    conductor: Array.from(rolesSel.conductor),
+                    bomberos: Array.from(rolesSel.bomberos),
+                    ae: Array.from(rolesSel.ae)
+                },
+                s2: {
+                    jefe: document.getElementById('s2-jefe').value.trim(),
+                    conductor: document.getElementById('s2-conductor').value.trim(),
+                    bomberos: document.getElementById('s2-bomberos').value.trim(),
+                    ae: document.getElementById('s2-ae').value.trim()
+                },
+                s3: {
+                    jefe: document.getElementById('s3-jefe').value.trim(),
+                    conductor: document.getElementById('s3-conductor').value.trim(),
+                    bomberos: document.getElementById('s3-bomberos').value.trim(),
+                    ae: document.getElementById('s3-ae').value.trim()
+                },
                 notas: document.getElementById('notas').value
             });
             guardarTodo();
@@ -654,7 +738,13 @@
         function renderizarHistorial() {
             const c = document.getElementById('lista-salidas');
             document.getElementById('contador-resultados').textContent = salidas.length + ' salidas';
-            c.innerHTML = salidas.map(s => `<div class="bg-white p-4 rounded-2xl border border-slate-200 text-sm"><strong>${s.fecha} ${s.hora} · ${s.zona}</strong><p class="text-xs text-slate-500 mt-1">${(s.etiquetas || []).join(', ')}</p></div>`).join('') || '<p class="text-xs text-slate-400">Sin salidas registradas.</p>';
+            c.innerHTML = salidas.map(s => {
+                const mandos = [
+                    s.inspector ? `Inspector: ${s.inspector}` : '',
+                    s.subinspector ? `Subinspector: ${s.subinspector}` : ''
+                ].filter(Boolean).join(' · ');
+                return `<div class="bg-white p-4 rounded-2xl border border-slate-200 text-sm"><strong>${s.fecha} ${s.hora} · ${s.zona}</strong>${mandos ? `<p class="text-xs text-slate-600 mt-0.5">${mandos}</p>` : ''}<p class="text-xs text-slate-500 mt-1">${(s.etiquetas || []).join(', ')}</p></div>`;
+            }).join('') || '<p class="text-xs text-slate-400">Sin salidas registradas.</p>';
         }
 
         function actualizarStats() {
@@ -674,29 +764,47 @@
         }
 
         function importarJSON(ev) {
-            const f = ev.target.files[0];
-            if (!f) return;
-            const r = new FileReader();
-            r.onload = e => {
+            const archivo = ev.target.files[0];
+            if (!archivo) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
                 try {
-                    const d = JSON.parse(e.target.result);
-                    if (Array.isArray(d.salidas)) salidas = d.salidas;
-                    if (Array.isArray(d.practicas)) practicas = d.practicas;
-                    if (Array.isArray(d.menus)) menus = d.menus;
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.salidas)) salidas = data.salidas;
+                    if (Array.isArray(data.practicas)) practicas = data.practicas;
+                    if (Array.isArray(data.menus)) menus = data.menus;
                     guardarTodo();
-                    mostrarToast('Copia importada');
-                } catch { mostrarToast('Archivo no válido'); }
+                    renderizarHistorial();
+                    renderizarPracticas();
+                    renderizarMenus();
+                    actualizarStats();
+                    mostrarToast('Copia JSON importada');
+                } catch (err) {
+                    mostrarToast('El archivo JSON no es válido');
+                } finally {
+                    ev.target.value = '';
+                }
             };
-            r.readAsText(f);
+            reader.readAsText(archivo);
         }
 
         function borrarTodo() {
-            salidas = []; practicas = []; menus = [];
+            salidas = [];
+            practicas = [];
+            menus = [];
             guardarTodo();
-            mostrarToast('Datos borrados');
+            renderizarHistorial();
+            renderizarPracticas();
+            renderizarMenus();
+            actualizarStats();
+            mostrarToast('Todos los datos borrados');
         }
 
-        function limpiarFormulario() { document.getElementById('form-salida').reset(); etSel.clear(); tecSel.clear(); vehSel.clear(); }
+        function limpiarFormulario() {
+            document.getElementById('form-salida').reset();
+            etSel.clear(); tecSel.clear(); vehSel.clear();
+            Object.keys(rolesSel).forEach(k => { rolesSel[k].clear(); renderizarRolS1(k); });
+        }
         function limpiarFormularioPractica() { document.getElementById('form-practica').reset(); pTipoSel.clear(); pTecSel.clear(); }
         function limpiarFormularioMenu() { document.getElementById('form-menu').reset(); }
         function limpiarFiltros() { document.getElementById('filtro-texto').value = ''; document.getElementById('filtro-etiqueta').value = ''; document.getElementById('filtro-mes').value = ''; renderizarHistorial(); }
@@ -705,7 +813,25 @@
         function agregarVehiculoRapido() {}
         function agregarTipoPracticaRapido() {}
         function agregarPracticaTecnicaRapida() {}
-        function agregarRolS1() {}
+        function agregarRolS1(rol, inputId) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const val = inp.value.trim();
+            if (!val) return;
+            if (!Array.isArray(rolesLista[rol])) rolesLista[rol] = [];
+            if (!rolesLista[rol].includes(val)) {
+                rolesLista[rol].push(val);
+                localStorage.setItem('guardiapps_roles_lista', JSON.stringify(rolesLista));
+            }
+            rolesSel[rol].add(val);
+            inp.value = '';
+            renderizarRolS1(rol);
+        }
+        function renderizarRolS1(rol) {
+            const cfg = rolesConfig[rol];
+            if (!cfg) return;
+            renderChips(cfg.cont, rolesLista[rol] || [], rolesSel[rol], cfg.cls);
+        }
         function mostrarToast(m) {
             const t = document.getElementById('toast');
             t.textContent = m; t.classList.remove('hidden');
