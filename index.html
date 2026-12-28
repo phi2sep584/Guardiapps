@@ -196,7 +196,6 @@
                             <label class="block text-xs font-semibold text-slate-700">Tipo de salida (selecciona una o varias) *</label>
                             <span id="etiquetas-error" class="hidden text-xs font-medium text-red-600">Elige al menos una etiqueta</span>
                         </div>
-                        <p class="text-[11px] text-slate-400 mb-2">Mantén pulsada una etiqueta (o clic derecho en PC) para editarla o eliminarla.</p>
                         <div id="contenedor-chips-form" class="flex flex-wrap gap-2 mb-3"></div>
                         <div class="flex gap-2 max-w-sm">
                             <input type="text" id="nueva-etiqueta-rapida" placeholder="Nueva etiqueta personalizada..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
@@ -582,10 +581,10 @@
         let salidas = JSON.parse(localStorage.getItem('guardiapps_salidas') || '[]');
         let practicas = JSON.parse(localStorage.getItem('guardiapps_practicas') || '[]');
         let menus = JSON.parse(localStorage.getItem('guardiapps_menus') || '[]');
-        let etiquetas = ['Incendio urbano', 'Incendio forestal', 'Rescate / Tráfico', 'Asistencia técnica', 'Apertura vivienda', 'Sanitario', 'Falsa alarma', 'Otros'];
-        let tecnicas = ['Ventilación', 'Excarcelación', 'Rescate en altura', 'Saneamiento', 'Contención'];
-        let vehiculos = ['BUP', 'BNP', 'AEA', 'FSV', 'UPC'];
-        let tiposPractica = ['Incendio interior', 'Rescate en altura', 'Excarcelación', 'Sanitario / RCP', 'Bomba y mangueras'];
+        let etiquetas = JSON.parse(localStorage.getItem('guardiapps_etiquetas') || '[]');
+        let tecnicas = JSON.parse(localStorage.getItem('guardiapps_tecnicas') || '[]');
+        let vehiculos = JSON.parse(localStorage.getItem('guardiapps_vehiculos') || '[]');
+        let tiposPractica = JSON.parse(localStorage.getItem('guardiapps_tipos_practica') || '[]');
         let etSel = new Set(), tecSel = new Set(), vehSel = new Set(), pTipoSel = new Set(), pTecSel = new Set();
 
         const rolesConfig = {
@@ -821,11 +820,68 @@
         function limpiarFormularioPractica() { document.getElementById('form-practica').reset(); pTipoSel.clear(); pTecSel.clear(); }
         function limpiarFormularioMenu() { document.getElementById('form-menu').reset(); }
         function limpiarFiltros() { document.getElementById('filtro-texto').value = ''; document.getElementById('filtro-etiqueta').value = ''; document.getElementById('filtro-mes').value = ''; renderizarHistorial(); }
-        function agregarEtiquetaRapida() {}
-        function agregarTecnicaRapida() {}
-        function agregarVehiculoRapido() {}
-        function agregarTipoPracticaRapido() {}
-        function agregarPracticaTecnicaRapida() {}
+        function agregarEtiquetaRapida() {
+            const inp = document.getElementById('nueva-etiqueta-rapida');
+            const val = inp ? inp.value.trim() : '';
+            if (!val) return;
+            if (!etiquetas.includes(val)) {
+                etiquetas.push(val);
+                localStorage.setItem('guardiapps_etiquetas', JSON.stringify(etiquetas));
+            }
+            etSel.add(val);
+            inp.value = '';
+            renderChips('contenedor-chips-form', etiquetas, etSel, 'chip-selected');
+        }
+        function agregarTecnicaRapida() {
+            const inp = document.getElementById('nueva-tecnica-rapida');
+            const val = inp ? inp.value.trim() : '';
+            if (!val) return;
+            if (!tecnicas.includes(val)) {
+                tecnicas.push(val);
+                localStorage.setItem('guardiapps_tecnicas', JSON.stringify(tecnicas));
+            }
+            tecSel.add(val);
+            inp.value = '';
+            renderChips('contenedor-chips-tecnicas', tecnicas, tecSel, 'chip-tecnica-selected');
+            renderChips('contenedor-chips-practica-tecnicas', tecnicas, pTecSel, 'chip-tecnica-selected');
+        }
+        function agregarVehiculoRapido() {
+            const inp = document.getElementById('nuevo-vehiculo-rapido');
+            const val = inp ? inp.value.trim() : '';
+            if (!val) return;
+            if (!vehiculos.includes(val)) {
+                vehiculos.push(val);
+                localStorage.setItem('guardiapps_vehiculos', JSON.stringify(vehiculos));
+            }
+            vehSel.add(val);
+            inp.value = '';
+            renderChips('contenedor-chips-vehiculos', vehiculos, vehSel, 'chip-vehiculo-selected');
+        }
+        function agregarTipoPracticaRapido() {
+            const inp = document.getElementById('nuevo-tipo-practica-rapido');
+            const val = inp ? inp.value.trim() : '';
+            if (!val) return;
+            if (!tiposPractica.includes(val)) {
+                tiposPractica.push(val);
+                localStorage.setItem('guardiapps_tipos_practica', JSON.stringify(tiposPractica));
+            }
+            pTipoSel.add(val);
+            inp.value = '';
+            renderChips('contenedor-chips-tipos-practica', tiposPractica, pTipoSel, 'chip-selected');
+        }
+        function agregarPracticaTecnicaRapida() {
+            const inp = document.getElementById('nueva-practica-tecnica-rapida');
+            const val = inp ? inp.value.trim() : '';
+            if (!val) return;
+            if (!tecnicas.includes(val)) {
+                tecnicas.push(val);
+                localStorage.setItem('guardiapps_tecnicas', JSON.stringify(tecnicas));
+            }
+            pTecSel.add(val);
+            inp.value = '';
+            renderChips('contenedor-chips-practica-tecnicas', tecnicas, pTecSel, 'chip-tecnica-selected');
+            renderChips('contenedor-chips-tecnicas', tecnicas, tecSel, 'chip-tecnica-selected');
+        }
         function agregarRolS1(rol, inputId) {
             const inp = document.getElementById(inputId);
             if (!inp) return;
