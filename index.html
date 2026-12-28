@@ -577,6 +577,102 @@
     <!-- Notificación tipo toast -->
     <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-lg"></div>
 
+    <!-- Sincronización automática en la nube -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'guardiapps-default';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        function actualizarBadgeNube(texto, colorClase) {
+            const el = document.getElementById('estado-nube');
+            if (!el) return;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${colorClase}"></span><span>${texto}</span>`;
+        }
+
+        if (firebaseConfig) {
+            try {
+                const app = initializeApp(firebaseConfig);
+                const db = getFirestore(app);
+                const auth = getAuth(app);
+
+                const iniciarNube = async () => {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    const user = auth.currentUser;
+                    if (!user) return;
+
+                    const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'datos', 'principal');
+
+                    // Exponer función para guardar cambios en la nube
+                    window.sincronizarConNube = async () => {
+                        if (!auth.currentUser) return;
+                        try {
+                            await setDoc(docRef, {
+                                salidas,
+                                practicas,
+                                menus,
+                                etiquetas,
+                                tecnicas,
+                                vehiculos,
+                                tiposPractica,
+                                rolesLista,
+                                actualizadoEl: new Date().toISOString()
+                            }, { merge: true });
+                            actualizarBadgeNube('Sincronizado', 'bg-emerald-400');
+                        } catch (err) {
+                            console.error('Error guardando en la nube:', err);
+                            actualizarBadgeNube('Error nube', 'bg-red-400');
+                        }
+                    };
+
+                    // Escuchar cambios en tiempo real
+                    onSnapshot(docRef, (snap) => {
+                        if (snap.exists()) {
+                            const d = snap.data();
+                            if (Array.isArray(d.salidas)) salidas = d.salidas;
+                            if (Array.isArray(d.practicas)) practicas = d.practicas;
+                            if (Array.isArray(d.menus)) menus = d.menus;
+                            if (Array.isArray(d.etiquetas)) etiquetas = d.etiquetas;
+                            if (Array.isArray(d.tecnicas)) tecnicas = d.tecnicas;
+                            if (Array.isArray(d.vehiculos)) vehiculos = d.vehiculos;
+                            if (Array.isArray(d.tiposPractica)) tiposPractica = d.tiposPractica;
+                            if (d.rolesLista && typeof d.rolesLista === 'object') rolesLista = d.rolesLista;
+
+                            renderChips('contenedor-chips-form', etiquetas, etSel, 'chip-selected');
+                            renderChips('contenedor-chips-tecnicas', tecnicas, tecSel, 'chip-tecnica-selected');
+                            renderChips('contenedor-chips-vehiculos', vehiculos, vehSel, 'chip-vehiculo-selected');
+                            renderChips('contenedor-chips-tipos-practica', tiposPractica, pTipoSel, 'chip-selected');
+                            renderChips('contenedor-chips-practica-tecnicas', tecnicas, pTecSel, 'chip-tecnica-selected');
+                            Object.keys(rolesConfig).forEach(renderizarRolS1);
+                            actualizarTodo();
+                            renderizarHistorial();
+                            renderizarPracticas();
+                            renderizarMenus();
+                            actualizarStats();
+                        }
+                        actualizarBadgeNube('Sincronizado', 'bg-emerald-400');
+                    }, (err) => {
+                        console.error('Error escuchando nube:', err);
+                        actualizarBadgeNube('Sin conexión', 'bg-amber-400');
+                    });
+                };
+
+                iniciarNube();
+            } catch (e) {
+                console.error('Error inicializando nube:', e);
+                actualizarBadgeNube('Modo local', 'bg-slate-400');
+            }
+        } else {
+            actualizarBadgeNube('Modo local', 'bg-slate-400');
+        }
+    </script>
+
     <script>
         let salidas = JSON.parse(localStorage.getItem('guardiapps_salidas') || '[]');
         let practicas = JSON.parse(localStorage.getItem('guardiapps_practicas') || '[]');
@@ -657,6 +753,7 @@
             localStorage.setItem('guardiapps_practicas', JSON.stringify(practicas));
             localStorage.setItem('guardiapps_menus', JSON.stringify(menus));
             actualizarTodo();
+            if (typeof window.sincronizarConNube === 'function') window.sincronizarConNube();
         }
 
         function actualizarTodo() {
