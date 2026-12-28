@@ -174,6 +174,16 @@
                         </div>
                     </div>
 
+                    <!-- Parque (con etiquetas) -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                        <p class="text-xs font-semibold text-slate-700">Parque</p>
+                        <div id="chips-parque" class="flex flex-wrap gap-1.5"></div>
+                        <div class="flex gap-2 max-w-sm">
+                            <input type="text" id="in-parque" placeholder="Añadir parque..." class="flex-1 min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none">
+                            <button type="button" onclick="agregarRolS1('parque','in-parque')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shrink-0">+ Añadir</button>
+                        </div>
+                    </div>
+
                     <!-- Calle / Zona -->
                     <div>
                         <label for="zona" class="block text-xs font-semibold text-slate-700 mb-1.5">Calle (zona o referencia genérica) *</label>
@@ -579,6 +589,7 @@
         let etSel = new Set(), tecSel = new Set(), vehSel = new Set(), pTipoSel = new Set(), pTecSel = new Set();
 
         const rolesConfig = {
+            parque: { cont: 'chips-parque', cls: 'bg-slate-800 text-white border-slate-800' },
             jefe: { cont: 'chips-s1-jefe', cls: 'bg-red-600 text-white border-red-600' },
             conductor: { cont: 'chips-s1-conductor', cls: 'bg-amber-600 text-white border-amber-600' },
             bomberos: { cont: 'chips-s1-bomberos', cls: 'bg-amber-600 text-white border-amber-600' },
@@ -586,9 +597,8 @@
             inspector: { cont: 'chips-inspector', cls: 'bg-slate-700 text-white border-slate-700' },
             subinspector: { cont: 'chips-subinspector', cls: 'bg-blue-600 text-white border-blue-600' }
         };
-        let rolesLista = JSON.parse(localStorage.getItem('guardiapps_roles_lista') || '{"jefe":[],"conductor":[],"bomberos":[],"ae":[],"inspector":[],"subinspector":[]}');
-        let rolesSel = { jefe: new Set(), conductor: new Set(), bomberos: new Set(), ae: new Set(), inspector: new Set(), subinspector: new Set() };
-
+        let rolesLista = JSON.parse(localStorage.getItem('guardiapps_roles_lista') || '{"parque":[],"jefe":[],"conductor":[],"bomberos":[],"ae":[],"inspector":[],"subinspector":[]}');
+        let rolesSel = { parque: new Set(), jefe: new Set(), conductor: new Set(), bomberos: new Set(), ae: new Set(), inspector: new Set(), subinspector: new Set() };
         window.onload = function () {
             const hoy = new Date().toISOString().slice(0, 10);
             const hora = new Date().toTimeString().slice(0, 5);
@@ -662,6 +672,7 @@
                 fecha: document.getElementById('fecha').value,
                 hora: document.getElementById('hora').value,
                 guardia: document.getElementById('guardia').value,
+                parque: Array.from(rolesSel.parque),
                 zona: document.getElementById('zona').value,
                 etiquetas: Array.from(etSel),
                 tecnicas: Array.from(tecSel),
@@ -741,6 +752,7 @@
             document.getElementById('contador-resultados').textContent = salidas.length + ' salidas';
             c.innerHTML = salidas.map(s => {
                 const mandos = [
+                    (s.parque && s.parque.length) ? `Parque: ${s.parque.join(', ')}` : '',
                     s.inspector ? `Inspector: ${s.inspector}` : '',
                     s.subinspector ? `Subinspector: ${s.subinspector}` : ''
                 ].filter(Boolean).join(' · ');
