@@ -469,7 +469,7 @@
                 </form>
             </div>
 
-            <div class="space-y-3">
+            <div class="space-y-3 mt-6">
                 <div class="flex items-center justify-between px-1">
                     <h3 class="text-sm font-bold text-slate-800">Salidas registradas</h3>
                     <span id="contador-resultados" class="text-xs text-slate-500">0 salidas</span>
@@ -1235,21 +1235,25 @@
         let autodescargaJSON = false;
 
         window.onload = function () {
-            cargarEstado();
-            establecerFechaHoraActual();
-            renderizarTodoFormulario();
-            renderizarGridCuadrante();
-            cargarCuadranteCampos();
-            renderizarListaCuadrantes();
-            renderizarListaPracticas();
-            renderizarChipsMenu();
-            renderizarListaMenus();
-            actualizarVisibilidadTecnica();
-            actualizarSelectEtiquetasFiltro();
-            actualizarBadgeTotal();
-            const chk = document.getElementById('chk-autodescarga-json');
-            if (chk) chk.checked = autodescargaJSON;
-            cambiarPestana('cuadrante');
+            try {
+                cargarEstado();
+                establecerFechaHoraActual();
+                renderizarTodoFormulario();
+                renderizarGridCuadrante();
+                cargarCuadranteCampos();
+                renderizarListaCuadrantes();
+                renderizarListaPracticas();
+                renderizarChipsMenu();
+                renderizarListaMenus();
+                actualizarVisibilidadTecnica();
+                actualizarSelectEtiquetasFiltro();
+                actualizarBadgeTotal();
+                const chk = document.getElementById('chk-autodescarga-json');
+                if (chk) chk.checked = autodescargaJSON;
+                cambiarPestana('cuadrante');
+            } catch (err) {
+                console.error('Error al inicializar Guardiapps:', err);
+            }
         };
 
         function cargarEstado() {
@@ -1788,6 +1792,7 @@
             if (txtBtn) txtBtn.textContent = 'Actualizar cuadrante';
             const btnCancel = document.getElementById('btn-cancelar-cuadrante');
             if (btnCancel) btnCancel.classList.remove('hidden');
+            cambiarPestana('cuadrante');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -2335,6 +2340,8 @@
             document.getElementById('form-practica-titulo').textContent = 'Editar práctica';
             document.getElementById('btn-guardar-practica').querySelector('span').textContent = 'Actualizar práctica';
             document.getElementById('btn-cancelar-practica').classList.remove('hidden');
+            cambiarPestana('practica');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function cancelarEdicionPractica() {
@@ -2617,6 +2624,8 @@
             document.getElementById('form-menu-titulo').textContent = 'Editar peña';
             document.getElementById('btn-guardar-menu').querySelector('span').textContent = 'Actualizar peña';
             document.getElementById('btn-cancelar-menu').classList.remove('hidden');
+            cambiarPestana('menu');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         function cancelarEdicionMenu() {
             document.getElementById('edit-menu-id').value = '';
@@ -3133,7 +3142,6 @@
         function construirHTMLInforme(modo, fecha, desde, hasta) {
             const esTodo = modo === 'todo';
             const esRango = modo === 'rango';
-            const mostrarFechaItem = esTodo || esRango;
             const cumpleFecha = (f) => {
                 if (esTodo) return true;
                 if (esRango) {
@@ -3229,7 +3237,14 @@
                                 .filter(item => c.puestos && c.puestos[item.id])
                                 .map(item => `<div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"><span class="font-bold text-slate-600">${item.label}:</span> <span class="text-slate-900">${escaparHTML(c.puestos[item.id])}</span></div>`)
                                 .join('');
-                            return `<div class="space-y-1.5"><div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${celdas}</div>${c.diario ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-600 whitespace-pre-line"><strong class="text-slate-700">Diario:</strong> ${escaparHTML(c.diario)}</div>` : ''}</div>`;
+                            return `<div class="bg-slate-50/60 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                                <div class="flex flex-wrap justify-between items-center gap-2">
+                                    <span class="text-[11px] font-bold text-slate-500">Registro de cuadrante</span>
+                                    <button type="button" data-pdf-hide="true" onclick="editarCuadrante('${c.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold transition">✏️ Editar</button>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${celdas}</div>
+                                ${c.diario ? `<div class="bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-600 whitespace-pre-line"><strong class="text-slate-700">Diario:</strong> ${escaparHTML(c.diario)}</div>` : ''}
+                            </div>`;
                         }).join('')}
                     </div>` : '';
 
@@ -3248,9 +3263,12 @@
                             }).filter(Boolean);
                             return `
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
-                                <div class="flex flex-wrap justify-between gap-2 font-bold text-slate-900">
+                                <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-slate-900">
                                     <span>${escaparHTML(s.hora || '—')} · ${escaparHTML(s.zona || 'Sin zona')}</span>
-                                    <span class="text-slate-600">${escaparHTML(s.guardia || '')} · ${esSalidaNocturna(s.hora) ? 'Nocturna' : 'Diurna'}</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-slate-600">${escaparHTML(s.guardia || '')} · ${esSalidaNocturna(s.hora) ? 'Nocturna' : 'Diurna'}</span>
+                                        <button type="button" data-pdf-hide="true" onclick="editarSalida('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-700 hover:text-red-700 text-[11px] font-semibold transition">✏️ Editar</button>
+                                    </div>
                                 </div>
                                 <div class="text-slate-700"><strong>Tipo:</strong> ${escaparHTML((s.etiquetas || []).join(', ') || '—')}</div>
                                 ${s.requiereTecnica === 'Sí' ? `<div class="text-amber-800"><strong>Técnicas:</strong> ${escaparHTML((s.tecnicas || []).join(', ') || 'Sí')}</div>` : ''}
@@ -3268,7 +3286,10 @@
                         <h4 class="text-xs font-extrabold uppercase tracking-wide text-emerald-700 border-b border-emerald-200 pb-1">✅ Prácticas (${g.practicas.length})</h4>
                         ${g.practicas.map(p => `
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
-                                <div class="font-bold text-slate-900">${escaparHTML(p.guardia || 'Práctica')}</div>
+                                <div class="flex flex-wrap justify-between items-center gap-2">
+                                    <span class="font-bold text-slate-900">${escaparHTML(p.guardia || 'Práctica')}</span>
+                                    <button type="button" data-pdf-hide="true" onclick="editarPractica('${p.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 text-[11px] font-semibold transition">✏️ Editar</button>
+                                </div>
                                 ${(p.tipos || []).length ? `<div class="text-slate-700"><strong>Tipos:</strong> ${escaparHTML(p.tipos.join(', '))}</div>` : ''}
                                 ${(p.tecnicas || []).length ? `<div class="text-amber-800"><strong>Técnicas:</strong> ${escaparHTML(p.tecnicas.join(', '))}</div>` : ''}
                                 ${(p.herramientas || []).length ? `<div class="text-slate-700"><strong>Herramientas:</strong> ${escaparHTML(p.herramientas.join(', '))}</div>` : ''}
@@ -3281,202 +3302,185 @@
                         <h4 class="text-xs font-extrabold uppercase tracking-wide text-amber-700 border-b border-amber-200 pb-1">🍽️ Peña (${g.penas.length})</h4>
                         ${g.penas.map(m => `
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
-                                <div class="flex flex-wrap justify-between gap-2 font-bold text-slate-900">
+                                <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-slate-900">
                                     <span>${escaparHTML(m.guardia || 'Peña')}</span>
-                                    ${(m.precio !== null && m.precio !== undefined && m.precio !== '') ? `<span class="text-emerald-700">${Number(m.precio).toFixed(2).replace('.', ',')} €</span>` : ''}
+                                    <div class="flex items-center gap-2">
+                                        ${(m.precio !== null && m.precio !== undefined && m.precio !== '') ? `<span class="text-emerald-700">${Number(m.precio).toFixed(2).replace('.', ',')} €</span>` : ''}
+                                        <button type="button" data-pdf-hide="true" onclick="editarMenu('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-200 text-slate-700 hover:text-amber-800 text-[11px] font-semibold transition">✏️ Editar</button>
+                                    </div>
                                 </div>
-                                ${(m.almuerzo || []).length ? `<div class="text-amber-800"><strong>Almuerzo:</strong> ${escaparHTML(m.almuerzo.join(', '))}</div>` : ''}
-                                ${(m.cena || []).length ? `<div class="text-indigo-800"><strong>Cena:</strong> ${escaparHTML(m.cena.join(', '))}</div>` : ''}
+                                ${(m.almuerzo || []).length ? `<div class="text-amber-900"><strong>Almuerzo:</strong> ${escaparHTML(m.almuerzo.join(', '))}</div>` : ''}
+                                ${(m.cena || []).length ? `<div class="text-indigo-900"><strong>Cena:</strong> ${escaparHTML(m.cena.join(', '))}</div>` : ''}
                                 ${m.notas ? `<div class="text-slate-600 whitespace-pre-line"><strong>Notas:</strong> ${escaparHTML(m.notas)}</div>` : ''}
                             </div>`).join('')}
                     </div>` : '';
 
                 return `
-                    <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-xs">
-                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                            <h3 class="text-sm font-extrabold text-slate-900">📅 ${escaparHTML(tituloFecha)}</h3>
-                            <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                                ${g.cuadrantes.length ? `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">📋 ${g.cuadrantes.length}</span>` : ''}
-                                ${g.salidas.length ? `<span class="bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full">🚒 ${g.salidas.length}</span>` : ''}
-                                ${g.practicas.length ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">✅ ${g.practicas.length}</span>` : ''}
-                                ${g.penas.length ? `<span class="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">🍽️ ${g.penas.length}</span>` : ''}
-                            </div>
-                        </div>
-                        <div class="space-y-4">
-                            ${bloqueCuadrante}
-                            ${bloqueSalidas}
-                            ${bloquePracticas}
-                            ${bloquePena}
-                        </div>
-                    </div>`;
+                <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-slate-800">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">📅 ${escaparHTML(tituloFecha)}</h3>
+                        <span class="text-[11px] font-semibold text-slate-500">${g.salidas.length} salidas · ${g.practicas.length} prácticas · ${g.penas.length} peñas · ${g.cuadrantes.length} cuadrantes</span>
+                    </div>
+                    ${bloqueCuadrante}
+                    ${bloqueSalidas}
+                    ${bloquePracticas}
+                    ${bloquePena}
+                </section>`;
             }).join('');
+
+            const subtitulo = esTodo
+                ? 'Todos los datos registrados'
+                : esRango
+                    ? `Del ${escaparHTML(formatearFechaES(desde) || 'inicio')} al ${escaparHTML(formatearFechaES(hasta) || 'fin')}`
+                    : `Fecha: ${escaparHTML(formatearFechaES(fecha))}`;
 
             return {
                 hayDatos: true,
-                html: `<div class="space-y-4">${bloquesPorDia}</div>`
+                html: `
+                <div class="space-y-5 text-slate-800">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">Informe Diario — Guardiapps</h3>
+                            <p class="text-xs text-slate-500">${subtitulo}</p>
+                        </div>
+                        <span class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">${salDia.length} salidas · ${praDia.length} prácticas · ${penDia.length} peñas · ${cuadDia.length} cuadrantes</span>
+                    </div>
+                    ${bloquesPorDia}
+                </div>`
             };
         }
 
         function renderizarVistaPreviaInforme() {
+            const preview = document.getElementById('informe-preview');
+            if (!preview) return;
             const modo = document.getElementById('informe-modo')?.value || 'fecha';
-            const fecha = document.getElementById('informe-fecha')?.value || '';
+            const fecha = document.getElementById('informe-fecha')?.value || fechaHoyISO();
             const desde = document.getElementById('informe-desde')?.value || '';
             const hasta = document.getElementById('informe-hasta')?.value || '';
-            const cont = document.getElementById('informe-preview');
-            if (!cont) return;
-            if (modo === 'fecha' && !fecha) {
-                cont.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Selecciona una fecha para cargar la vista previa del informe.</p>';
-                return;
-            }
-            if (modo === 'rango' && (!desde || !hasta)) {
-                cont.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Selecciona las fechas <strong>Desde</strong> y <strong>Hasta</strong> para cargar la vista previa.</p>';
-                return;
-            }
-            if (modo === 'rango' && desde > hasta) {
-                cont.innerHTML = '<p class="text-sm text-red-500 text-center py-6">La fecha <strong>Desde</strong> no puede ser posterior a la fecha <strong>Hasta</strong>.</p>';
-                return;
-            }
-            const res = construirHTMLInforme(modo, fecha, desde, hasta);
-            cont.innerHTML = res.html;
+            preview.innerHTML = construirHTMLInforme(modo, fecha, desde, hasta).html;
         }
 
         function exportarInformeFechaPDF() {
             const modo = document.getElementById('informe-modo')?.value || 'fecha';
-            const fecha = document.getElementById('informe-fecha')?.value || '';
+            const fecha = document.getElementById('informe-fecha')?.value || fechaHoyISO();
             const desde = document.getElementById('informe-desde')?.value || '';
             const hasta = document.getElementById('informe-hasta')?.value || '';
-            if (modo === 'fecha' && !fecha) return mostrarToast('Selecciona una fecha primero');
-            if (modo === 'rango' && (!desde || !hasta)) return mostrarToast('Selecciona las fechas Desde y Hasta');
-            if (modo === 'rango' && desde > hasta) return mostrarToast('La fecha Desde no puede ser posterior a Hasta');
-            if (typeof html2pdf === 'undefined') return mostrarToast('Generador PDF no disponible');
-
+            if (modo === 'fecha' && !fecha) return mostrarToast('Selecciona una fecha para el informe');
+            if (modo === 'rango' && !desde && !hasta) return mostrarToast('Selecciona al menos una fecha de rango');
             const res = construirHTMLInforme(modo, fecha, desde, hasta);
-            if (!res.hayDatos) return mostrarToast(
-                modo === 'todo'
-                    ? 'No hay datos para exportar'
-                    : modo === 'rango'
-                        ? `No hay datos entre ${formatearFechaES(desde)} y ${formatearFechaES(hasta)}`
-                        : `No hay datos registrados el ${formatearFechaES(fecha)}`
-            );
-
-            const subtitulo = modo === 'todo'
-                ? 'Todos los datos guardados'
-                : modo === 'rango'
-                    ? `Rango de fechas: <strong>${escaparHTML(formatearFechaES(desde))}</strong> – <strong>${escaparHTML(formatearFechaES(hasta))}</strong>`
-                    : `Fecha del informe: <strong>${escaparHTML(formatearFechaES(fecha))}</strong>`;
-            const nombreArchivo = modo === 'todo'
-                ? `informe_completo_guardiapps_${fechaHoyISO()}.pdf`
-                : modo === 'rango'
-                    ? `informe_guardiapps_${desde}_a_${hasta}.pdf`
-                    : `informe_guardiapps_${fecha}.pdf`;
-
+            if (!res.hayDatos) return mostrarToast('No hay datos para exportar en ese criterio');
             const cont = document.createElement('div');
-            cont.style.cssText = 'font-family:Inter,Arial,sans-serif;color:#0f172a;padding:18px;font-size:12px;';
-            cont.innerHTML = `
-                <div style="border-bottom:2px solid #dc2626;padding-bottom:8px;margin-bottom:16px;">
-                    <h1 style="margin:0;font-size:19px;font-weight:800;">Guardiapps · Informe de Guardia</h1>
-                    <p style="margin:4px 0 0;color:#475569;font-size:12px;">${subtitulo}</p>
-                </div>
-                ${res.html}
-            `;
-            mostrarToast('Generando informe PDF...');
+            cont.style.padding = '16px';
+            cont.style.fontFamily = 'Inter, sans-serif';
+            cont.innerHTML = res.html;
+            cont.querySelectorAll('[data-pdf-hide="true"]').forEach(el => el.remove());
+            const sufijo = modo === 'todo' ? 'completo' : (modo === 'rango' ? `${desde || 'inicio'}_a_${hasta || 'fin'}` : fecha);
             html2pdf().set({
-                margin: [8, 8, 10, 8],
-                filename: nombreArchivo,
-                html2canvas: { scale: 2, useCORS: true },
+                margin: 10,
+                filename: `informe_guardiapps_${sufijo}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             }).from(cont).save().then(() => mostrarToast('Informe PDF descargado'));
         }
 
+        function renderizarVinculosFecha(fecha, origenActual) {
+            if (!fecha) return '';
+            const mismaFecha = (x) => x.fecha === fecha;
+            const nSal = salidas.filter(mismaFecha).length;
+            const nPra = practicas.filter(mismaFecha).length;
+            const nPen = menus.filter(mismaFecha).length;
+            const nCuad = cuadrantes.filter(mismaFecha).length;
+
+            const enlaces = [];
+            if (origenActual !== 'cuadrante' && nCuad > 0) {
+                enlaces.push(`<button type="button" onclick="irAInformeFecha('${fecha}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition">📋 Cuadrante (${nCuad})</button>`);
+            }
+            if (origenActual !== 'salida' && nSal > 0) {
+                enlaces.push(`<button type="button" onclick="irAInformeFecha('${fecha}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 hover:bg-red-100 text-red-700 font-semibold transition">🚒 Salidas (${nSal})</button>`);
+            }
+            if (origenActual !== 'practica' && nPra > 0) {
+                enlaces.push(`<button type="button" onclick="irAInformeFecha('${fecha}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold transition">✅ Prácticas (${nPra})</button>`);
+            }
+            if (origenActual !== 'menu' && nPen > 0) {
+                enlaces.push(`<button type="button" onclick="irAInformeFecha('${fecha}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold transition">🍽️ Peña (${nPen})</button>`);
+            }
+            if (!enlaces.length) return '';
+            return `<div class="pt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500"><span class="font-medium">Mismo día:</span>${enlaces.join('')}</div>`;
+        }
+
+        function irAInformeFecha(fecha) {
+            if (!fecha) return;
+            cambiarPestana('historial');
+            const selModo = document.getElementById('informe-modo');
+            if (selModo) selModo.value = 'fecha';
+            const wrapFecha = document.getElementById('informe-fecha-wrap');
+            const wrapRango = document.getElementById('informe-rango-wrap');
+            if (wrapFecha) wrapFecha.classList.remove('hidden');
+            if (wrapRango) wrapRango.classList.add('hidden');
+            const inpFecha = document.getElementById('informe-fecha');
+            if (inpFecha) inpFecha.value = fecha;
+            renderizarVistaPreviaInforme();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function exportarPDF() {
-            if (!salidas.length) return mostrarToast('No hay salidas para exportar');
-            if (typeof html2pdf === 'undefined') return mostrarToast('Generador PDF no disponible');
+            if (!salidas.length) return mostrarToast('No hay salidas para generar el PDF');
             const cont = document.createElement('div');
-            cont.style.cssText = 'font-family:Inter,Arial,sans-serif;color:#0f172a;padding:16px;font-size:11px;';
-            const filas = [...salidas].sort((a,b)=>`${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`)).map(s=>`
-                <tr style="border-bottom:1px solid #e2e8f0;">
-                    <td style="padding:6px;white-space:nowrap;">${formatearFechaES(s.fecha)}<br><span style="color:#64748b;">${escaparHTML(s.hora)}</span></td>
-                    <td style="padding:6px;">${escaparHTML(s.zona||'')}</td>
-                    <td style="padding:6px;">${escaparHTML((s.etiquetas||[]).join(', '))}</td>
-                    <td style="padding:6px;">${escaparHTML(s.notas||'')}</td>
-                </tr>`).join('');
-            cont.innerHTML = `<h1 style="margin:0 0 8px;border-bottom:2px solid #dc2626;padding-bottom:6px;">Guardiapps · Historial (${salidas.length})</h1><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:6px;">Fecha</th><th style="padding:6px;">Calle/Zona</th><th style="padding:6px;">Tipo</th><th style="padding:6px;">Notas</th></tr></thead><tbody>${filas}</tbody></table>`;
-            mostrarToast('Generando PDF...');
-            html2pdf().set({ margin: [8,8,10,8], filename: `salidas_guardiapps_${fechaHoyISO()}.pdf`, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(cont).save().then(()=>mostrarToast('PDF descargado'));
+            cont.style.padding = '16px';
+            cont.style.fontFamily = 'Inter, sans-serif';
+            cont.innerHTML = `<h2 style="font-size:18px;font-weight:800;margin-bottom:4px;color:#0f172a;">Guardiapps — Historial de Salidas</h2><p style="font-size:11px;color:#64748b;margin-bottom:14px;">Generado el ${formatearFechaES(fechaHoyISO())} · Total: ${salidas.length}</p>` +
+                [...salidas].sort((a,b)=>`${b.fecha||''} ${b.hora||''}`.localeCompare(`${a.fecha||''} ${a.hora||''}`)).map(s=>`<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid;"><div style="font-size:12px;font-weight:700;color:#0f172a;">${formatearFechaES(s.fecha)} · ${s.hora||''} (${esSalidaNocturna(s.hora)?'Nocturna':'Diurna'}) — ${escaparHTML(s.zona||'')}</div><div style="font-size:11px;color:#475569;margin-top:2px;">${escaparHTML(s.guardia||'')} · Tipos: ${escaparHTML((s.etiquetas||[]).join(', '))}${s.requiereTecnica==='Sí'?` · Técnicas: ${escaparHTML((s.tecnicas||[]).join(', '))}`:''}</div>${s.notas?`<div style="font-size:11px;color:#334155;margin-top:6px;background:#f8fafc;padding:6px 8px;border-radius:6px;">${escaparHTML(s.notas)}</div>`:''}</div>`).join('');
+            html2pdf().set({ margin: 10, filename: `historial_guardiapps_${fechaHoyISO()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(cont).save().then(()=>mostrarToast('PDF descargado'));
         }
 
         function cargarDatosEjemplo() {
-            const hoy = new Date(), fm = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-            const d1 = new Date(hoy); d1.setDate(hoy.getDate()-2);
-            salidas.push({ id: 'ej-'+Date.now(), fecha: fm(d1), hora: '23:15', nocturna: true, requiereTecnica: 'Sí', tecnicas: ['Excarcelación'], guardia: 'Guardia A', parques: ['Parque Central'], vehiculos: ['BUP'], zona: 'A-2 km 12', etiquetas: ['Rescate / Tráfico'], notas: 'Ejemplo de intervención nocturna.' });
-            guardarEnStorage(); renderizarTodoFormulario(); mostrarToast('Ejemplo añadido'); cambiarPestana('historial');
-        }
-
-        function solicitarBorradoTotal() {
-            if (!salidas.length) return mostrarToast('No hay salidas');
-            abrirModal('Borrar todo', `¿Eliminar las ${salidas.length} salidas?`, () => {
-                salidas = []; guardarEnStorage(); renderizarHistorial(); mostrarToast('Historial vaciado');
+            abrirModal('Cargar datos de ejemplo', 'Se añadirán salidas de ejemplo a tu registro actual.', () => {
+                const hoy = new Date(), f = (d) => { const x = new Date(hoy); x.setDate(x.getDate()-d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
+                const ej = [
+                    { id:'ej-1', fecha:f(1), hora:'23:15', nocturna:true, requiereTecnica:'Sí', tecnicas:['Ventilación'], guardia:'Guardia A', parques:['Parque Norte'], vehiculos:['BUP'], zona:'Polígono Industrial Este', etiquetas:['Incendio urbano'], notas:'Fuego controlado en cuadro eléctrico exterior.' },
+                    { id:'ej-2', fecha:f(3), hora:'10:40', nocturna:false, requiereTecnica:'Sí', tecnicas:['Excarcelación'], guardia:'Guardia B', parques:['Parque Centro'], vehiculos:['FSV'], zona:'Circunvalación km 8', etiquetas:['Rescate / Tráfico'], notas:'Estabilización de vehículo y excarcelación.' },
+                    { id:'ej-3', fecha:f(6), hora:'02:05', nocturna:true, requiereTecnica:'Sí', tecnicas:['Saneamiento'], guardia:'Guardia A', parques:['Parque Norte'], vehiculos:['BNP'], zona:'Barrio Centro', etiquetas:['Asistencia técnica / Agua'], notas:'Achique de agua en local comercial.' }
+                ];
+                ej.forEach(x => { if (!salidas.some(s=>s.id===x.id)) salidas.push(x); });
+                guardarEnStorage(); renderizarHistorial(); mostrarToast('Datos de ejemplo cargados');
             });
         }
 
-        function abrirModal(titulo, mensaje, callback) {
+        function solicitarBorradoTotal() {
+            if (!salidas.length) return mostrarToast('El historial ya está vacío');
+            abrirModal('Borrar todas las salidas', 'Esta acción eliminará permanentemente todas las salidas guardadas.', () => {
+                salidas = []; guardarEnStorage(); renderizarHistorial(); mostrarToast('Historial borrado');
+            });
+        }
+
+        function abrirModal(titulo, mensaje, onConfirm) {
             document.getElementById('modal-titulo').textContent = titulo;
             document.getElementById('modal-mensaje').textContent = mensaje;
-            accionModalConfirmar = callback;
-            document.getElementById('modal-btn-confirmar').onclick = () => { if (accionModalConfirmar) accionModalConfirmar(); cerrarModal(); };
+            accionModalConfirmar = onConfirm;
+            document.getElementById('modal-btn-confirmar').onclick = () => { if (typeof accionModalConfirmar === 'function') accionModalConfirmar(); cerrarModal(); };
             document.getElementById('modal-confirm').classList.remove('hidden');
         }
         function cerrarModal() { document.getElementById('modal-confirm').classList.add('hidden'); accionModalConfirmar = null; }
 
         let toastTimer = null;
         function mostrarToast(msg) {
-            const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden');
-            clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.add('hidden'), 2600);
+            const el = document.getElementById('toast');
+            el.textContent = msg; el.classList.remove('hidden');
+            clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
         }
 
         function esSalidaNocturna(horaStr) {
             if (!horaStr || !horaStr.includes(':')) return false;
-            const [h, m] = horaStr.split(':').map(Number); if (isNaN(h)||isNaN(m)) return false;
-            const min = h*60+m; return min >= 1320 || min <= 500;
+            const [h, m] = horaStr.split(':').map(Number);
+            if (Number.isNaN(h) || Number.isNaN(m)) return false;
+            const mins = h * 60 + m;
+            return mins >= (22 * 60) || mins <= (8 * 60 + 20);
         }
-        function fechaHoyISO() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-        function formatearFechaES(iso) { if (!iso) return ''; const p=iso.split('-'); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:iso; }
-        function formatearMesCorto(ym) { const m=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']; const p=ym.split('-'); return p.length===2?`${m[parseInt(p[1],10)-1]||p[1]} ${p[0].slice(2)}`:ym; }
-        function escaparHTML(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
-
-        function renderizarVinculosFecha(fecha, excluir) {
-            if (!fecha) return '';
-            const items = [];
-            if (excluir !== 'salida') {
-                const n = salidas.filter(x => x.fecha === fecha).length;
-                if (n) items.push(`<button type="button" onclick="irAFechaVinculada('historial','${fecha}')" class="inline-flex items-center gap-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px] font-semibold px-2 py-0.5 rounded-full transition">🚒 ${n} ${n === 1 ? 'salida' : 'salidas'}</button>`);
-            }
-            if (excluir !== 'practica') {
-                const n = practicas.filter(x => x.fecha === fecha).length;
-                if (n) items.push(`<button type="button" onclick="irAFechaVinculada('practica','${fecha}')" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-semibold px-2 py-0.5 rounded-full transition">✅ ${n} ${n === 1 ? 'práctica' : 'prácticas'}</button>`);
-            }
-            if (excluir !== 'cuadrante') {
-                const n = cuadrantes.filter(x => x.fecha === fecha).length;
-                if (n) items.push(`<button type="button" onclick="irAFechaVinculada('cuadrante','${fecha}')" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-semibold px-2 py-0.5 rounded-full transition">📋 ${n} ${n === 1 ? 'cuadrante' : 'cuadrantes'}</button>`);
-            }
-            if (excluir !== 'menu') {
-                const n = menus.filter(x => x.fecha === fecha).length;
-                if (n) items.push(`<button type="button" onclick="irAFechaVinculada('menu','${fecha}')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-semibold px-2 py-0.5 rounded-full transition">🍽️ ${n} ${n === 1 ? 'peña' : 'peñas'}</button>`);
-            }
-            if (!items.length) return '';
-            return `<div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100"><span class="text-[10px] font-semibold text-slate-400">También este día:</span>${items.join('')}</div>`;
-        }
-
-        function irAFechaVinculada(tab, fecha) {
-            cambiarPestana(tab);
-            if (tab === 'historial') {
-                const modo = document.getElementById('informe-modo');
-                const infFecha = document.getElementById('informe-fecha');
-                if (modo) modo.value = 'fecha';
-                if (infFecha) infFecha.value = fecha;
-                cambiarModoInforme();
-            }
-        }
+        function fechaHoyISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+        function formatearFechaES(f) { if (!f) return ''; const [y,m,d] = f.split('-'); return `${d}/${m}/${y}`; }
+        function formatearMesCorto(ym) { const [y,m] = ym.split('-'); const n = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']; return `${n[parseInt(m,10)-1]||m} ${y.slice(2)}`; }
+        function escaparHTML(str) { return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
     </script>
 </body>
 </html>
