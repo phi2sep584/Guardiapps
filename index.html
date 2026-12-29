@@ -70,19 +70,13 @@
                     <p class="text-xs text-slate-300/80">Registro personal de intervenciones</p>
                 </div>
             </div>
-            <button onclick="cambiarPestana('nueva')" class="hidden sm:inline-flex items-center gap-1.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 active:scale-95 transition text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-red-900/30">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                </svg>
-                Nueva salida
-            </button>
         </div>
 
         <nav class="bg-slate-900/60 backdrop-blur-md border-t border-white/10">
             <div class="max-w-5xl mx-auto px-2 sm:px-4 flex overflow-x-auto">
                 <button data-tab="nueva" onclick="cambiarPestana('nueva')" class="nav-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-2 border-b-2 border-transparent">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                    <span>Nueva salida</span>
+                    <span>Salidas</span>
                 </button>
                 <button data-tab="practica" onclick="cambiarPestana('practica')" class="nav-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-2 border-b-2 border-transparent">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -99,7 +93,6 @@
                 <button data-tab="historial" onclick="cambiarPestana('historial')" class="nav-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-2 border-b-2 border-transparent">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                     <span>Historial</span>
-                    <span id="badge-total" class="ml-1 text-[11px] font-bold bg-red-600/90 text-white px-2 py-0.5 rounded-full shadow-sm">0</span>
                 </button>
                 <button data-tab="estadisticas" onclick="cambiarPestana('estadisticas')" class="nav-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-3 text-sm font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-2 border-b-2 border-transparent">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -191,7 +184,6 @@
                     <div class="bg-white border-2 border-slate-900 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
                         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                             <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">🚒 Salida 1</h3>
-                            <span class="text-[11px] text-slate-500">Opcional · Desplegable oculto</span>
                         </div>
                         <div class="bg-red-50/90 border-2 border-red-400 rounded-xl p-3.5">
                             <label for="s1-jefe" class="block text-xs font-bold uppercase tracking-wide text-red-900 mb-2">Jefe de dotación</label>
@@ -247,18 +239,15 @@
                     </div>
 
                     <!-- Salida 2 -->
-                    <div class="bg-white border-2 border-slate-900 rounded-2xl shadow-sm">
-                        <button type="button" onclick="toggleSalida(2)" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition text-left rounded-2xl">
-                            <div class="flex items-center gap-2">
-                                <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">🚒 Salida 2</h3>
-                                <span class="text-[11px] text-slate-500 font-medium hidden sm:inline">Opcional · Desplegable oculto</span>
-                            </div>
-                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-300 px-3 py-1 rounded-full shadow-xs">
+                    <div class="bg-white border-2 border-slate-900 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">🚒 Salida 2</h3>
+                            <button type="button" onclick="toggleSalida(2)" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
                                 <span id="texto-toggle-s2">Desplegar</span>
-                                <svg id="icono-toggle-s2" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                            </span>
-                        </button>
-                        <div id="contenido-salida-2" class="hidden p-4 sm:p-5 space-y-4 border-t border-slate-200 animate-fade-in">
+                                <svg id="icono-toggle-s2" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                        </div>
+                        <div id="contenido-salida-2" class="hidden space-y-4">
                             <div class="bg-red-50/90 border-2 border-red-400 rounded-xl p-3.5">
                                 <label for="s2-jefe" class="block text-xs font-bold uppercase tracking-wide text-red-900 mb-2">Jefe de dotación</label>
                                 <div class="flex gap-2 max-w-md">
@@ -314,18 +303,15 @@
                     </div>
 
                     <!-- Salida 3 -->
-                    <div class="bg-white border-2 border-slate-900 rounded-2xl shadow-sm">
-                        <button type="button" onclick="toggleSalida(3)" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition text-left rounded-2xl">
-                            <div class="flex items-center gap-2">
-                                <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">🚒 Salida 3</h3>
-                                <span class="text-[11px] text-slate-500 font-medium hidden sm:inline">Opcional · Desplegable oculto</span>
-                            </div>
-                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-300 px-3 py-1 rounded-full shadow-xs">
+                    <div class="bg-white border-2 border-slate-900 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">🚒 Salida 3</h3>
+                            <button type="button" onclick="toggleSalida(3)" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
                                 <span id="texto-toggle-s3">Desplegar</span>
-                                <svg id="icono-toggle-s3" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                            </span>
-                        </button>
-                        <div id="contenido-salida-3" class="hidden p-4 sm:p-5 space-y-4 border-t border-slate-200 animate-fade-in">
+                                <svg id="icono-toggle-s3" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                        </div>
+                        <div id="contenido-salida-3" class="hidden space-y-4">
                             <div class="bg-red-50/90 border-2 border-red-400 rounded-xl p-3.5">
                                 <label for="s3-jefe" class="block text-xs font-bold uppercase tracking-wide text-red-900 mb-2">Jefe de dotación</label>
                                 <div class="flex gap-2 max-w-md">
@@ -438,12 +424,9 @@
 
                     <!-- Herramientas -->
                     <div>
-                        <label for="select-herramienta-salida" class="block text-xs font-semibold text-slate-700 mb-1.5">Herramientas (multiopcional · desplegable)</label>
+                        <label for="input-herramienta-salida" class="block text-xs font-semibold text-slate-700 mb-1.5">Herramientas (multiopcional · desplegable)</label>
                         <div class="flex flex-wrap gap-2 mb-2">
-                            <select id="select-herramienta-salida" onchange="seleccionarHerramientaDesplegable('salida', this.value); this.value='';" class="flex-1 min-w-[190px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-slate-700 outline-none">
-                                <option value="">Elegir herramienta del desplegable...</option>
-                            </select>
-                            <input type="text" id="nueva-herramienta-rapida" placeholder="Nueva herramienta..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarHerramientaRapida('salida');}" class="flex-1 min-w-[160px] rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-slate-700 outline-none">
+                            <input type="text" id="input-herramienta-salida" data-custom-herramienta="salida" autocomplete="off" placeholder="Elegir o buscar herramienta..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarHerramientaRapida('salida');}" class="flex-1 min-w-[190px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-slate-700 outline-none">
                             <button type="button" onclick="agregarHerramientaRapida('salida')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition shrink-0">
                                 + Añadir
                             </button>
@@ -528,12 +511,9 @@
                     </div>
 
                     <div>
-                        <label for="select-herramienta-practica" class="block text-xs font-semibold text-slate-700 mb-1.5">3. Herramientas (multiopcional · desplegable)</label>
+                        <label for="input-herramienta-practica" class="block text-xs font-semibold text-slate-700 mb-1.5">3. Herramientas (multiopcional · desplegable)</label>
                         <div class="flex flex-wrap gap-2 mb-2">
-                            <select id="select-herramienta-practica" onchange="seleccionarHerramientaDesplegable('practica', this.value); this.value='';" class="flex-1 min-w-[190px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-slate-700 outline-none">
-                                <option value="">Elegir herramienta del desplegable...</option>
-                            </select>
-                            <input type="text" id="nueva-practica-herramienta-rapida" placeholder="Nueva herramienta..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarHerramientaRapida('practica');}" class="flex-1 min-w-[160px] rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-slate-700 outline-none">
+                            <input type="text" id="input-herramienta-practica" data-custom-herramienta="practica" autocomplete="off" placeholder="Elegir o buscar herramienta..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarHerramientaRapida('practica');}" class="flex-1 min-w-[190px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-slate-700 outline-none">
                             <button type="button" onclick="agregarHerramientaRapida('practica')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition shrink-0">
                                 + Añadir
                             </button>
@@ -573,7 +553,7 @@
                 <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-gradient-to-r from-slate-50 to-white">
                     <div>
                         <h2 class="text-lg font-extrabold text-slate-900">Cuadrante</h2>
-                        <p class="text-xs text-slate-500">20 puestos independientes con menú desplegable oculto de etiquetas por grupo.</p>
+                        <p class="text-xs text-slate-500">20 puestos independientes con menú desplegable de etiquetas por grupo.</p>
                     </div>
                     <div class="w-full sm:w-48">
                         <label for="cuadrante-fecha" class="block text-xs font-semibold text-slate-700 mb-1">Fecha</label>
@@ -590,6 +570,10 @@
 
                 <div class="p-6">
                     <div id="cuadrante-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                    <div class="mt-4">
+                        <label for="cuad-diario" class="block text-xs font-semibold text-slate-700 mb-1.5">Diario</label>
+                        <textarea id="cuad-diario" rows="3" oninput="guardarCampoCuadrante('diario', this.value)" placeholder="Anota cualquier observación, novedad o comentario de la guardia..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none resize-y"></textarea>
+                    </div>
                     <div class="flex flex-col sm:flex-row gap-3 pt-5">
                         <button type="button" onclick="guardarCuadrante()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white font-semibold px-6 py-3 rounded-xl shadow transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -793,6 +777,12 @@
                             <label for="inf-filtro-tecnica-practica" class="block text-xs font-semibold text-slate-700 mb-1">Técnica (de práctica)</label>
                             <select id="inf-filtro-tecnica-practica" onchange="renderizarVistaPreviaInforme()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-amber-500 outline-none">
                                 <option value="">Todas las técnicas</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="inf-filtro-herramienta" class="block text-xs font-semibold text-slate-700 mb-1">Herramienta (salidas y prácticas)</label>
+                            <select id="inf-filtro-herramienta" onchange="renderizarVistaPreviaInforme(); renderizarHistorial();" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-slate-800 outline-none">
+                                <option value="">Todas las herramientas</option>
                             </select>
                         </div>
                     </div>
@@ -1014,6 +1004,41 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Estadística: Uso de Herramientas en Salidas y Prácticas -->
+            <div class="pt-4 border-t border-slate-200/80 space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="text-base font-extrabold text-slate-900">Contador de Herramientas</h2>
+                    <span class="text-xs text-slate-500 font-medium">Frecuencia y porcentaje en Salidas y Prácticas</span>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="max-w-md">
+                        <label for="stat-herramienta-sel" class="block text-xs font-semibold text-slate-700 mb-1.5">Herramienta</label>
+                        <select id="stat-herramienta-sel" onchange="actualizarStatHerramienta()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-slate-800 focus:border-slate-800 outline-none">
+                            <option value="">Selecciona una herramienta...</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-red-50/60 border border-red-200/80 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-semibold text-red-800 uppercase tracking-wide">En Salidas</p>
+                                <p id="stat-herramienta-salidas-total" class="text-2xl font-extrabold text-red-700 leading-tight">0</p>
+                            </div>
+                            <span id="stat-herramienta-salidas-pct" class="text-xs font-bold text-red-800 bg-white border border-red-200 px-2.5 py-1 rounded-full">0%</span>
+                        </div>
+                        <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-semibold text-emerald-800 uppercase tracking-wide">En Prácticas</p>
+                                <p id="stat-herramienta-practicas-total" class="text-2xl font-extrabold text-emerald-700 leading-tight">0</p>
+                            </div>
+                            <span id="stat-herramienta-practicas-pct" class="text-xs font-bold text-emerald-800 bg-white border border-emerald-200 px-2.5 py-1 rounded-full">0%</span>
+                        </div>
+                    </div>
+                    <div id="stat-herramienta-lista" class="space-y-2 text-xs text-slate-500">
+                        Selecciona una herramienta del desplegable para ver su uso y porcentaje en salidas y prácticas.
+                    </div>
+                </div>
+            </div>
         </section>
 
         <!-- SECCIÓN 5: AJUSTES / COPIA -->
@@ -1055,7 +1080,7 @@
     </footer>
 
     <!-- Modales -->
-    <div id="modal-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div id="modal-confirm" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl animate-fade-in">
             <h3 id="modal-titulo" class="text-base font-bold text-slate-900">Confirmar acción</h3>
             <p id="modal-mensaje" class="text-sm text-slate-600 mt-1.5"></p>
@@ -1066,7 +1091,7 @@
         </div>
     </div>
 
-    <div id="modal-editar-chip" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div id="modal-editar-chip" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl animate-fade-in space-y-4">
             <div>
                 <h3 id="modal-editar-titulo" class="text-base font-bold text-slate-900">Editar etiqueta</h3>
@@ -1080,7 +1105,7 @@
         </div>
     </div>
 
-    <div id="modal-opciones-chip" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" onclick="if(event.target===this) cerrarModalOpcionesChip()">
+    <div id="modal-opciones-chip" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" onclick="if(event.target===this) cerrarModalOpcionesChip()">
         <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl animate-fade-in space-y-2">
             <div class="px-1 pb-2 border-b border-slate-100">
                 <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Opciones de etiqueta</p>
@@ -1093,6 +1118,14 @@
     </div>
 
     <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-lg animate-fade-in"></div>
+
+    <!-- Menú desplegable personalizado con soporte de clic derecho / pulsación larga / icono ⋮ -->
+    <div id="dd-custom-panel" class="hidden fixed z-50 bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden max-h-60 flex flex-col">
+        <div class="px-3 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-end gap-2 shrink-0">
+            <button type="button" onmousedown="event.preventDefault(); cerrarDropdownCustom()" class="text-slate-400 hover:text-slate-700 font-bold text-sm leading-none px-1">&times;</button>
+        </div>
+        <div id="dd-custom-lista" class="overflow-y-auto divide-y divide-slate-100"></div>
+    </div>
 
     <script>
         const STORAGE_SALIDAS = 'bomberos_salidas_v1';
@@ -1124,9 +1157,9 @@
         const PALETA_COLORES = ['#dc2626', '#d97706', '#2563eb', '#059669', '#7c3aed', '#0891b2', '#64748b', '#db2777', '#ea580c', '#4f46e5', '#16a34a', '#9333ea'];
 
         const CONFIG_CUADRANTE = [
-            { id: 'parque', label: 'Parque', grupo: 'parque', badge: 'bg-emerald-700 text-white' },
-            { id: 'inspector', label: 'Inspector', grupo: 'inspector', badge: 'bg-slate-800 text-white' },
-            { id: 'subinspector', label: 'Subinspector', grupo: 'subinspector', badge: 'bg-blue-700 text-white' },
+            { id: 'parque', label: 'Parque', grupo: 'parque', badge: 'bg-emerald-700 text-white', multi: true },
+            { id: 'inspector', label: 'Inspector', grupo: 'inspector', badge: 'bg-slate-800 text-white', multi: true },
+            { id: 'subinspector', label: 'Subinspector', grupo: 'subinspector', badge: 'bg-blue-700 text-white', multi: true },
             { id: 'jd1', label: 'JD1', grupo: 'jd', badge: 'bg-red-600 text-white' },
             { id: 'c1', label: 'C1', grupo: 'resto', badge: 'bg-amber-600 text-white' },
             { id: 'b11', label: 'B11', grupo: 'resto', badge: 'bg-amber-500 text-white' },
@@ -1153,6 +1186,7 @@
         let etiquetasCuadrante = { parque: [], inspector: [], subinspector: [], jd: [], resto: [] };
         let cuadrantes = [];
         let editCuadranteId = '';
+        let cuadMultiSeleccionados = { parque: [], inspector: [], subinspector: [] };
 
         let etiquetasSeleccionadas = new Set();
         let tecnicasSeleccionadas = new Set();
@@ -1276,80 +1310,388 @@
         }
 
         // --- CUADRANTE ---
+        function normalizarListaCuad(valor) {
+            if (Array.isArray(valor)) return valor.map(v => String(v || '').trim()).filter(Boolean);
+            if (typeof valor === 'string') return valor.split(',').map(v => v.trim()).filter(Boolean);
+            return [];
+        }
+
+        function renderizarChipsCuadranteMulti(campo) {
+            const cont = document.getElementById(`cuad-chips-${campo}`);
+            if (!cont) return;
+            const lista = cuadMultiSeleccionados[campo] || [];
+            if (!lista.length) {
+                cont.innerHTML = '';
+                return;
+            }
+            cont.innerHTML = lista.map((v, idx) => `
+                <span class="inline-flex items-center gap-1 bg-white text-slate-800 border border-slate-300 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-xs">
+                    <span>${escaparHTML(v)}</span>
+                    <button type="button" onclick="quitarEtiquetaCuadranteMulti('${campo}', ${idx})" class="text-slate-400 hover:text-red-600 font-bold leading-none ml-0.5" title="Quitar">&times;</button>
+                </span>
+            `).join('');
+        }
+
+        function quitarEtiquetaCuadranteMulti(campo, idx) {
+            if (!Array.isArray(cuadMultiSeleccionados[campo])) return;
+            cuadMultiSeleccionados[campo].splice(idx, 1);
+            guardarCampoCuadrante(campo, cuadMultiSeleccionados[campo].join(', '));
+            renderizarChipsCuadranteMulti(campo);
+        }
+
         function renderizarGridCuadrante() {
             const grid = document.getElementById('cuadrante-grid');
             if (!grid) return;
             grid.innerHTML = CONFIG_CUADRANTE.map(item => `
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-                    <span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-bold ${item.badge}">${item.label}</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-bold ${item.badge}">${item.label}</span>
+                        ${item.multi ? '<span class="text-[10px] font-medium text-slate-400">Varias opciones</span>' : ''}
+                    </div>
                     <div class="flex gap-1.5">
                         <input
                             id="cuad-${item.id}"
                             type="text"
                             list="dl-cuad-${item.grupo}"
-                            placeholder="Seleccionar o añadir..."
-                            onchange="guardarCampoCuadrante('${item.id}', this.value)"
+                            placeholder="${item.multi ? 'Añadir opción...' : 'Seleccionar o añadir...'}"
+                            onchange="${item.multi ? `agregarEtiquetaCuadrante('${item.id}','${item.grupo}', true)` : `guardarCampoCuadrante('${item.id}', this.value)`}"
                             onkeydown="if(event.key==='Enter'){event.preventDefault();agregarEtiquetaCuadrante('${item.id}','${item.grupo}');}"
                             class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs focus:ring-2 focus:ring-red-500 outline-none"
                         >
                         <button
                             type="button"
-                            title="Guardar en el desplegable"
+                            title="${item.multi ? 'Añadir opción' : 'Guardar en el desplegable'}"
                             onclick="agregarEtiquetaCuadrante('${item.id}','${item.grupo}')"
                             class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0"
                         >+</button>
                     </div>
+                    ${item.multi ? `<div id="cuad-chips-${item.id}" class="flex flex-wrap gap-1.5 pt-0.5"></div>` : ''}
                 </div>
             `).join('');
+            ['parque', 'inspector', 'subinspector'].forEach(renderizarChipsCuadranteMulti);
+            vincularDropdownsPersonalizados();
         }
 
-        function actualizarDatalistsCuadrante() {
-            ['parque', 'inspector', 'subinspector', 'jd', 'resto'].forEach(g => {
-                const dl = document.getElementById('dl-cuad-' + g);
-                if (!dl) return;
-                dl.innerHTML = (etiquetasCuadrante[g] || []).map(v => `<option value="${escaparHTML(v)}"></option>`).join('');
+        // --- DESPLEGABLE PERSONALIZADO (clic derecho / pulsación larga / icono ⋮) ---
+        let ddInputActivo = null;
+        let ddGrupoActivo = null;
+
+        function obtenerGrupoDeDatalist(input) {
+            const listId = input.getAttribute('data-custom-list') || input.getAttribute('list') || '';
+            if (listId === 'dl-cuad-parque') return 'parque';
+            if (listId === 'dl-cuad-inspector') return 'inspector';
+            if (listId === 'dl-cuad-subinspector') return 'subinspector';
+            if (listId === 'dl-cuad-jd') return 'jd';
+            if (listId === 'dl-cuad-resto') return 'resto';
+            return null;
+        }
+
+        function vincularDropdownsPersonalizados() {
+            document.querySelectorAll('input[list^="dl-cuad-"], input[data-custom-list^="dl-cuad-"]').forEach(input => {
+                if (input.dataset.ddBound === '1') return;
+                const grupo = obtenerGrupoDeDatalist(input);
+                if (!grupo) return;
+                input.dataset.ddBound = '1';
+                input.setAttribute('data-custom-list', input.getAttribute('list') || `dl-cuad-${grupo}`);
+                input.removeAttribute('list');
+                input.setAttribute('autocomplete', 'off');
+
+                input.addEventListener('focus', () => abrirDropdownCustom(input, grupo));
+                input.addEventListener('click', () => abrirDropdownCustom(input, grupo));
+                input.addEventListener('input', () => abrirDropdownCustom(input, grupo));
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') cerrarDropdownCustom();
+                });
+            });
+
+            document.querySelectorAll('input[data-custom-herramienta]').forEach(input => {
+                if (input.dataset.ddHerBound === '1') return;
+                const origen = input.dataset.customHerramienta;
+                input.dataset.ddHerBound = '1';
+                input.addEventListener('focus', () => abrirDropdownHerramientas(input, origen));
+                input.addEventListener('click', () => abrirDropdownHerramientas(input, origen));
+                input.addEventListener('input', () => abrirDropdownHerramientas(input, origen));
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') cerrarDropdownCustom();
+                });
             });
         }
 
-        function agregarEtiquetaCuadrante(campo, grupo) {
-            const inp = document.getElementById('cuad-' + campo);
-            if (!inp) return;
-            const valor = inp.value.trim();
-            if (!valor) return;
-            if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
-            if (!etiquetasCuadrante[grupo].includes(valor)) {
-                etiquetasCuadrante[grupo].push(valor);
-                localStorage.setItem(STORAGE_CUADRANTE_ETIQUETAS, JSON.stringify(etiquetasCuadrante));
-                actualizarDatalistsCuadrante();
+        function abrirDropdownCustom(input, grupo) {
+            const panel = document.getElementById('dd-custom-panel');
+            const listaEl = document.getElementById('dd-custom-lista');
+            if (!panel || !listaEl) return;
+
+            ddInputActivo = input;
+            ddGrupoActivo = grupo;
+
+            const q = (input.value || '').trim().toLowerCase();
+            const opciones = (etiquetasCuadrante[grupo] || [])
+                .filter(v => !q || v.toLowerCase().includes(q))
+                .sort((a, b) => a.localeCompare(b, 'es'));
+
+            listaEl.innerHTML = '';
+            if (!opciones.length) {
+                listaEl.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-slate-400">Sin opciones guardadas. Escribe un nombre y pulsa +.</div>';
+            } else {
+                opciones.forEach(valor => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-full text-left px-3.5 py-2.5 text-xs font-medium text-slate-800 hover:bg-red-50 hover:text-red-700 active:bg-red-100 flex items-center justify-between gap-2 transition select-none';
+                    btn.innerHTML = `<span class="truncate flex-1">${escaparHTML(valor)}</span><span class="dd-opt-menu text-slate-500 hover:text-red-700 hover:bg-red-100 font-bold text-sm leading-none px-2 py-1 -my-1 -mr-1.5 rounded-lg shrink-0" title="Editar o eliminar">⋮</span>`;
+
+                    const menuIcon = btn.querySelector('.dd-opt-menu');
+                    if (menuIcon) {
+                        menuIcon.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            abrirModalOpcionesChip(
+                                valor,
+                                (v) => editarOpcionGrupoCuadrante(grupo, v),
+                                (v) => eliminarOpcionGrupoCuadrante(grupo, v)
+                            );
+                        });
+                    }
+
+                    const ignorar = vincularMenuChip(
+                        btn,
+                        valor,
+                        (v) => editarOpcionGrupoCuadrante(grupo, v),
+                        (v) => eliminarOpcionGrupoCuadrante(grupo, v)
+                    );
+
+                    btn.addEventListener('click', (e) => {
+                        if (ignorar()) { e.preventDefault(); return; }
+                        input.value = valor;
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
+                        cerrarDropdownCustom();
+                    });
+                    listaEl.appendChild(btn);
+                });
             }
-            guardarCampoCuadrante(campo, valor);
-            mostrarToast(`Guardado "${valor}" en ${campo.toUpperCase()}`);
+
+            const rect = input.getBoundingClientRect();
+            const ancho = Math.max(rect.width, 220);
+            let left = rect.left;
+            if (left + ancho > window.innerWidth - 12) left = Math.max(12, window.innerWidth - ancho - 12);
+            panel.style.width = `${ancho}px`;
+            panel.style.left = `${left}px`;
+            panel.style.top = '0px';
+            panel.classList.remove('hidden');
+
+            const alturaPanel = Math.min(panel.offsetHeight || 220, 240);
+            const espacioAbajo = window.innerHeight - rect.bottom - 12;
+            let top;
+            if (espacioAbajo >= alturaPanel || espacioAbajo >= rect.top) {
+                top = rect.bottom + 4;
+            } else {
+                top = Math.max(12, rect.top - alturaPanel - 4);
+            }
+            panel.style.top = `${top}px`;
         }
 
-        function guardarFechaCuadrante(v) {
-            try { localStorage.setItem(STORAGE_CUADRANTE_FECHA, v); } catch (e) {}
+        function abrirDropdownHerramientas(input, origen) {
+            const panel = document.getElementById('dd-custom-panel');
+            const listaEl = document.getElementById('dd-custom-lista');
+            if (!panel || !listaEl) return;
+
+            ddInputActivo = input;
+            ddGrupoActivo = 'herramientas';
+
+            const q = (input.value || '').trim().toLowerCase();
+            const setActual = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
+            const opciones = (herramientas || [])
+                .filter(v => !q || v.toLowerCase().includes(q))
+                .sort((a, b) => a.localeCompare(b, 'es'));
+
+            listaEl.innerHTML = '';
+            if (!opciones.length) {
+                listaEl.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-slate-400">Sin herramientas guardadas. Escribe un nombre y pulsa + Añadir.</div>';
+            } else {
+                opciones.forEach(valor => {
+                    const marcada = setActual.has(valor);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `w-full text-left px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 transition select-none ${marcada ? 'bg-slate-900 text-white' : 'text-slate-800 hover:bg-red-50 hover:text-red-700 active:bg-red-100'}`;
+                    btn.innerHTML = `<span class="truncate flex-1">${marcada ? '✓ ' : ''}${escaparHTML(valor)}</span><span class="dd-opt-menu ${marcada ? 'text-slate-200 hover:bg-slate-700' : 'text-slate-500 hover:text-red-700 hover:bg-red-100'} font-bold text-sm leading-none px-2 py-1 -my-1 -mr-1.5 rounded-lg shrink-0" title="Editar o eliminar">⋮</span>`;
+
+                    const menuIcon = btn.querySelector('.dd-opt-menu');
+                    if (menuIcon) {
+                        menuIcon.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            abrirModalOpcionesChip(
+                                valor,
+                                (v) => { cerrarDropdownCustom(); editarHerramienta(v); },
+                                (v) => { cerrarDropdownCustom(); eliminarHerramienta(v); }
+                            );
+                        });
+                    }
+
+                    const ignorar = vincularMenuChip(
+                        btn,
+                        valor,
+                        (v) => { cerrarDropdownCustom(); editarHerramienta(v); },
+                        (v) => { cerrarDropdownCustom(); eliminarHerramienta(v); }
+                    );
+
+                    btn.addEventListener('click', (e) => {
+                        if (ignorar()) { e.preventDefault(); return; }
+                        seleccionarHerramientaDesplegable(origen, valor);
+                        input.value = '';
+                        abrirDropdownHerramientas(input, origen);
+                    });
+                    listaEl.appendChild(btn);
+                });
+            }
+
+            const rect = input.getBoundingClientRect();
+            const ancho = Math.max(rect.width, 240);
+            let left = rect.left;
+            if (left + ancho > window.innerWidth - 12) left = Math.max(12, window.innerWidth - ancho - 12);
+            let top = rect.bottom + 4;
+            if (top + 220 > window.innerHeight && rect.top > 220) {
+                top = Math.max(12, rect.top - 220);
+            }
+            panel.style.width = `${ancho}px`;
+            panel.style.left = `${left}px`;
+            panel.style.top = `${top}px`;
+            panel.classList.remove('hidden');
+        }
+
+        function cerrarDropdownCustom() {
+            const panel = document.getElementById('dd-custom-panel');
+            if (panel) panel.classList.add('hidden');
+            ddInputActivo = null;
+            ddGrupoActivo = null;
+        }
+
+        function editarOpcionGrupoCuadrante(grupo, actual) {
+            cerrarDropdownCustom();
+            abrirModalEditar('Editar opción del desplegable', actual, (nuevo) => {
+                if (!nuevo || nuevo === actual) return;
+                if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
+                if (etiquetasCuadrante[grupo].includes(nuevo)) {
+                    mostrarToast(`"${nuevo}" ya existe en la lista`);
+                    return;
+                }
+                etiquetasCuadrante[grupo] = etiquetasCuadrante[grupo].map(v => v === actual ? nuevo : v);
+
+                cuadrantes = cuadrantes.map(c => {
+                    if (!c.puestos) return c;
+                    const puestos = { ...c.puestos };
+                    CONFIG_CUADRANTE.filter(i => i.grupo === grupo).forEach(i => {
+                        if (!puestos[i.id]) return;
+                        puestos[i.id] = normalizarListaCuad(puestos[i.id]).map(v => v === actual ? nuevo : v).join(', ');
+                    });
+                    return { ...c, puestos };
+                });
+
+                if (['parque', 'inspector', 'subinspector'].includes(grupo)) {
+                    cuadMultiSeleccionados[grupo] = (cuadMultiSeleccionados[grupo] || []).map(v => v === actual ? nuevo : v);
+                    renderizarChipsCuadranteMulti(grupo);
+                }
+
+                guardarEnStorage();
+                actualizarDatalistsCuadrante();
+                renderizarListaCuadrantes();
+                mostrarToast(`"${actual}" renombrado a "${nuevo}"`);
+            });
+        }
+
+        function eliminarOpcionGrupoCuadrante(grupo, nombre) {
+            cerrarDropdownCustom();
+            abrirModal('Eliminar opción', `¿Eliminar "${nombre}" del desplegable?`, () => {
+                if (!Array.isArray(etiquetasCuadrante[grupo])) return;
+                etiquetasCuadrante[grupo] = etiquetasCuadrante[grupo].filter(v => v !== nombre);
+                guardarEnStorage();
+                actualizarDatalistsCuadrante();
+                mostrarToast(`"${nombre}" eliminado del desplegable`);
+            });
+        }
+
+        document.addEventListener('click', (e) => {
+            const panel = document.getElementById('dd-custom-panel');
+            if (!panel || panel.classList.contains('hidden')) return;
+            if (panel.contains(e.target) || (ddInputActivo && ddInputActivo.contains(e.target))) return;
+            cerrarDropdownCustom();
+        });
+        window.addEventListener('resize', cerrarDropdownCustom);
+
+        function guardarFechaCuadrante(fecha) {
+            if (fecha) localStorage.setItem(STORAGE_CUADRANTE_FECHA, fecha);
         }
 
         function guardarCampoCuadrante(campo, valor) {
             try {
-                const data = JSON.parse(localStorage.getItem(STORAGE_CUADRANTE_CAMPOS) || '{}');
-                data[campo] = valor;
-                localStorage.setItem(STORAGE_CUADRANTE_CAMPOS, JSON.stringify(data));
+                const actual = JSON.parse(localStorage.getItem(STORAGE_CUADRANTE_CAMPOS) || '{}') || {};
+                actual[campo] = valor;
+                localStorage.setItem(STORAGE_CUADRANTE_CAMPOS, JSON.stringify(actual));
             } catch (e) {}
         }
 
+        function actualizarDatalistsCuadrante() {
+            const grupos = ['parque', 'inspector', 'subinspector', 'jd', 'resto'];
+            grupos.forEach(grupo => {
+                const dl = document.getElementById(`dl-cuad-${grupo}`);
+                if (!dl) return;
+                const opciones = [...(etiquetasCuadrante[grupo] || [])]
+                    .sort((a, b) => a.localeCompare(b, 'es'));
+                dl.innerHTML = opciones.map(v => `<option value="${escaparHTML(v)}"></option>`).join('');
+            });
+        }
+
         function cargarCuadranteCampos() {
-            try {
-                const f = localStorage.getItem(STORAGE_CUADRANTE_FECHA);
-                const elF = document.getElementById('cuadrante-fecha');
-                if (elF && f) elF.value = f;
-                const data = JSON.parse(localStorage.getItem(STORAGE_CUADRANTE_CAMPOS) || '{}');
-                CONFIG_CUADRANTE.forEach(item => {
-                    const el = document.getElementById('cuad-' + item.id);
-                    if (el && data[item.id] !== undefined) el.value = data[item.id];
-                });
-            } catch (e) {}
+            const fechaGuardada = localStorage.getItem(STORAGE_CUADRANTE_FECHA);
+            const elFecha = document.getElementById('cuadrante-fecha');
+            if (elFecha && fechaGuardada && !elFecha.value) elFecha.value = fechaGuardada;
+
+            let campos = {};
+            try { campos = JSON.parse(localStorage.getItem(STORAGE_CUADRANTE_CAMPOS) || '{}') || {}; } catch (e) { campos = {}; }
+
+            CONFIG_CUADRANTE.forEach(item => {
+                const el = document.getElementById('cuad-' + item.id);
+                if (item.multi) {
+                    cuadMultiSeleccionados[item.id] = normalizarListaCuad(campos[item.id]);
+                    if (el) el.value = '';
+                    renderizarChipsCuadranteMulti(item.id);
+                } else if (el && campos[item.id] !== undefined) {
+                    el.value = campos[item.id];
+                }
+            });
+
+            const elDiario = document.getElementById('cuad-diario');
+            if (elDiario && campos.diario !== undefined) elDiario.value = campos.diario;
             actualizarDatalistsCuadrante();
+        }
+
+        function agregarEtiquetaCuadrante(idCampo, grupo, silencioso = false) {
+            const el = document.getElementById('cuad-' + idCampo);
+            if (!el) return;
+            const val = el.value.trim();
+            if (!val) return;
+
+            if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
+            if (!etiquetasCuadrante[grupo].includes(val)) {
+                etiquetasCuadrante[grupo].push(val);
+                localStorage.setItem(STORAGE_CUADRANTE_ETIQUETAS, JSON.stringify(etiquetasCuadrante));
+                actualizarDatalistsCuadrante();
+            }
+
+            const itemCfg = CONFIG_CUADRANTE.find(i => i.id === idCampo);
+            if (itemCfg && itemCfg.multi) {
+                if (!Array.isArray(cuadMultiSeleccionados[idCampo])) cuadMultiSeleccionados[idCampo] = [];
+                if (!cuadMultiSeleccionados[idCampo].includes(val)) {
+                    cuadMultiSeleccionados[idCampo].push(val);
+                }
+                el.value = '';
+                guardarCampoCuadrante(idCampo, cuadMultiSeleccionados[idCampo].join(', '));
+                renderizarChipsCuadranteMulti(idCampo);
+                if (!silencioso) mostrarToast(`${itemCfg.label}: "${val}" añadido`);
+            } else {
+                guardarCampoCuadrante(idCampo, val);
+                if (!silencioso) mostrarToast(`"${val}" guardado en ${itemCfg ? itemCfg.label : idCampo}`);
+            }
         }
 
         function guardarCuadrante() {
@@ -1358,12 +1700,29 @@
             let alguno = false;
             CONFIG_CUADRANTE.forEach(item => {
                 const el = document.getElementById('cuad-' + item.id);
-                const val = el ? el.value.trim() : '';
-                puestos[item.id] = val;
-                if (val) {
-                    alguno = true;
-                    if (!Array.isArray(etiquetasCuadrante[item.grupo])) etiquetasCuadrante[item.grupo] = [];
-                    if (!etiquetasCuadrante[item.grupo].includes(val)) etiquetasCuadrante[item.grupo].push(val);
+                if (item.multi) {
+                    const escrito = el ? el.value.trim() : '';
+                    const lista = [...(cuadMultiSeleccionados[item.id] || [])];
+                    if (escrito && !lista.includes(escrito)) lista.push(escrito);
+                    if (el) el.value = '';
+                    cuadMultiSeleccionados[item.id] = lista;
+                    renderizarChipsCuadranteMulti(item.id);
+                    puestos[item.id] = lista.join(', ');
+                    if (lista.length) {
+                        alguno = true;
+                        if (!Array.isArray(etiquetasCuadrante[item.grupo])) etiquetasCuadrante[item.grupo] = [];
+                        lista.forEach(v => {
+                            if (!etiquetasCuadrante[item.grupo].includes(v)) etiquetasCuadrante[item.grupo].push(v);
+                        });
+                    }
+                } else {
+                    const val = el ? el.value.trim() : '';
+                    puestos[item.id] = val;
+                    if (val) {
+                        alguno = true;
+                        if (!Array.isArray(etiquetasCuadrante[item.grupo])) etiquetasCuadrante[item.grupo] = [];
+                        if (!etiquetasCuadrante[item.grupo].includes(val)) etiquetasCuadrante[item.grupo].push(val);
+                    }
                 }
             });
             if (!alguno) {
@@ -1393,7 +1752,13 @@
             if (elF && c.fecha) elF.value = c.fecha;
             CONFIG_CUADRANTE.forEach(item => {
                 const el = document.getElementById('cuad-' + item.id);
-                if (el) el.value = (c.puestos && c.puestos[item.id]) || '';
+                if (item.multi) {
+                    cuadMultiSeleccionados[item.id] = normalizarListaCuad(c.puestos && c.puestos[item.id]);
+                    if (el) el.value = '';
+                    renderizarChipsCuadranteMulti(item.id);
+                } else if (el) {
+                    el.value = (c.puestos && c.puestos[item.id]) || '';
+                }
             });
             const txtBtn = document.getElementById('btn-guardar-cuadrante-texto');
             if (txtBtn) txtBtn.textContent = 'Actualizar cuadrante';
@@ -1415,6 +1780,10 @@
             CONFIG_CUADRANTE.forEach(item => {
                 const el = document.getElementById('cuad-' + item.id);
                 if (el) el.value = '';
+                if (item.multi) {
+                    cuadMultiSeleccionados[item.id] = [];
+                    renderizarChipsCuadranteMulti(item.id);
+                }
                 guardarCampoCuadrante(item.id, '');
             });
         }
@@ -1452,6 +1821,7 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-1.5">${chips}</div>
+                    ${c.diario ? `<p class="text-xs sm:text-sm text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100 whitespace-pre-line"><span class="font-bold text-slate-700">Diario:</span> ${escaparHTML(c.diario)}</p>` : ''}
                     ${renderizarVinculosFecha(c.fecha, 'cuadrante')}
                 </article>`;
             }).join('');
@@ -1580,7 +1950,7 @@
         }
 
         function agregarHerramientaRapida(origen) {
-            const idInp = origen === 'practica' ? 'nueva-practica-herramienta-rapida' : 'nueva-herramienta-rapida';
+            const idInp = origen === 'practica' ? 'input-herramienta-practica' : 'input-herramienta-salida';
             const inp = document.getElementById(idInp), v = inp ? inp.value.trim() : '';
             if (!v) return;
             if (!herramientas.includes(v)) { herramientas.push(v); guardarEnStorage(); }
@@ -1629,10 +1999,12 @@
             const sel = document.getElementById(idSelect);
             if (!sel) return;
             const setActual = setSelId === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
-            const opciones = herramientas.map(h => {
-                const marcada = setActual.has(h) ? '✓ ' : '';
-                return `<option value="${escaparHTML(h)}">${marcada}${escaparHTML(h)}</option>`;
-            }).join('');
+            const opciones = [...(herramientas || [])]
+                .sort((a, b) => a.localeCompare(b, 'es'))
+                .map(h => {
+                    const marcada = setActual.has(h) ? '✓ ' : '';
+                    return `<option value="${escaparHTML(h)}">${marcada}${escaparHTML(h)}</option>`;
+                }).join('');
             sel.innerHTML = `<option value="">Elegir herramienta del desplegable (${setActual.size} marcadas)...</option>${opciones}`;
         }
 
@@ -1792,10 +2164,6 @@
             loadSalidaInputs(s.salida1, 1);
             loadSalidaInputs(s.salida2, 2);
             loadSalidaInputs(s.salida3, 3);
-            const tieneS2 = s.salida2 && Object.values(s.salida2).some(a => Array.isArray(a) && a.length > 0);
-            const tieneS3 = s.salida3 && Object.values(s.salida3).some(a => Array.isArray(a) && a.length > 0);
-            toggleSalida(2, !!tieneS2);
-            toggleSalida(3, !!tieneS3);
             renderizarTodoFormulario(); actualizarVisibilidadTecnica();
             document.getElementById('form-titulo').textContent = 'Editar salida registrada';
             document.getElementById('btn-guardar').querySelector('span').textContent = 'Actualizar salida';
@@ -1825,7 +2193,6 @@
                 const el = document.getElementById(`s${num}-${k}`);
                 if (el) el.value = '';
             }));
-            toggleSalida(2, false); toggleSalida(3, false);
             document.getElementById('etiquetas-error').classList.add('hidden');
             actualizarVisibilidadTecnica(); renderizarTodoFormulario();
         }
@@ -1854,10 +2221,12 @@
             const txt = (document.getElementById('filtro-texto')?.value || '').trim().toLowerCase();
             const et = document.getElementById('filtro-etiqueta')?.value || '';
             const mes = document.getElementById('filtro-mes')?.value || '';
+            const fHer = document.getElementById('inf-filtro-herramienta')?.value || '';
 
             const filtradas = [...salidas].sort((a, b) => `${b.fecha || ''} ${b.hora || ''}`.localeCompare(`${a.fecha || ''} ${a.hora || ''}`)).filter(s => {
                 if (et && !(s.etiquetas || []).includes(et)) return false;
                 if (mes && !(s.fecha || '').startsWith(mes)) return false;
+                if (fHer && !(s.herramientas || []).includes(fHer)) return false;
                 if (txt) {
                     const blob = [s.zona, s.notas, s.guardia, ...(s.parques || []), ...(s.etiquetas || []), ...(s.tecnicas || []), ...(s.vehiculos || []), ...(s.herramientas || [])].join(' ').toLowerCase();
                     if (!blob.includes(txt)) return false;
@@ -2010,15 +2379,18 @@
                     btn.classList.add('text-slate-300', 'border-transparent');
                 }
             });
-            if (nombre === 'historial') renderizarHistorial();
+            if (nombre === 'nueva') vincularDropdownsPersonalizados();
             if (nombre === 'historial') { poblarDesplegablesInforme(); renderizarVistaPreviaInforme(); renderizarHistorial(); }
-            if (nombre === 'practica') { renderizarChipsTiposPractica(); renderizarChipsPracticaTecnicas(); renderizarChipsPracticaHerramientas(); renderizarListaPracticas(); }
-            if (nombre === 'cuadrante') { cargarCuadranteCampos(); renderizarListaCuadrantes(); }
+            if (nombre === 'practica') { renderizarChipsTiposPractica(); renderizarChipsPracticaTecnicas(); renderizarChipsPracticaHerramientas(); renderizarListaPracticas(); vincularDropdownsPersonalizados(); }
+            if (nombre === 'cuadrante') { cargarCuadranteCampos(); renderizarListaCuadrantes(); vincularDropdownsPersonalizados(); }
             if (nombre === 'menu') { renderizarChipsMenu(); renderizarListaMenus(); }
             if (nombre === 'estadisticas') renderizarEstadisticas();
         }
 
-        function actualizarBadgeTotal() { document.getElementById('badge-total').textContent = salidas.length; }
+        function actualizarBadgeTotal() {
+            const badge = document.getElementById('badge-total');
+            if (badge) badge.textContent = salidas.length;
+        }
         function actualizarVisibilidadTecnica() {
             document.getElementById('bloque-cual-tecnica').classList.toggle('hidden', document.getElementById('requiere-tecnica').value !== 'Sí');
         }
@@ -2035,6 +2407,7 @@
         }
 
         function abrirModalOpcionesChip(nombre, onEditar, onEliminar) {
+            cerrarDropdownCustom();
             document.getElementById('modal-opciones-titulo').textContent = nombre;
             document.getElementById('btn-opcion-editar-chip').onclick = () => { cerrarModalOpcionesChip(); onEditar(nombre); };
             document.getElementById('btn-opcion-eliminar-chip').onclick = () => { cerrarModalOpcionesChip(); onEliminar(nombre); };
@@ -2337,6 +2710,88 @@
             actualizarStatCoincidente();
             poblarDesplegableCoincidenteCuadrante();
             actualizarStatCoincidenteCuadrante();
+            poblarDesplegableHerramienta();
+            actualizarStatHerramienta();
+        }
+
+        function poblarDesplegableHerramienta() {
+            const sel = document.getElementById('stat-herramienta-sel');
+            if (!sel) return;
+            const previo = sel.value;
+            const setHer = new Set([
+                ...(herramientas || []),
+                ...salidas.flatMap(s => s.herramientas || []),
+                ...practicas.flatMap(p => p.herramientas || [])
+            ].map(h => (h || '').trim()).filter(Boolean));
+            const ordenadas = Array.from(setHer).sort((a, b) => a.localeCompare(b, 'es'));
+            sel.innerHTML = '<option value="">Selecciona una herramienta...</option>' +
+                ordenadas.map(h => `<option value="${escaparHTML(h)}">${escaparHTML(h)}</option>`).join('');
+            if (previo && ordenadas.includes(previo)) sel.value = previo;
+        }
+
+        function actualizarStatHerramienta() {
+            const sel = document.getElementById('stat-herramienta-sel');
+            const elSalTot = document.getElementById('stat-herramienta-salidas-total');
+            const elSalPct = document.getElementById('stat-herramienta-salidas-pct');
+            const elPraTot = document.getElementById('stat-herramienta-practicas-total');
+            const elPraPct = document.getElementById('stat-herramienta-practicas-pct');
+            const elLista = document.getElementById('stat-herramienta-lista');
+            if (!sel || !elSalTot || !elSalPct || !elPraTot || !elPraPct || !elLista) return;
+
+            const her = sel.value;
+            if (!her) {
+                elSalTot.textContent = '0';
+                elSalPct.textContent = '0%';
+                elPraTot.textContent = '0';
+                elPraPct.textContent = '0%';
+                elLista.innerHTML = 'Selecciona una herramienta del desplegable para ver su uso y porcentaje en salidas y prácticas.';
+                return;
+            }
+
+            const salCoinc = [...salidas]
+                .filter(s => (s.herramientas || []).includes(her))
+                .sort((a, b) => `${b.fecha || ''} ${b.hora || ''}`.localeCompare(`${a.fecha || ''} ${a.hora || ''}`));
+            const praCoinc = [...practicas]
+                .filter(p => (p.herramientas || []).includes(her))
+                .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+
+            const nSal = salCoinc.length;
+            const nPra = praCoinc.length;
+            const pctSal = salidas.length ? Math.round((nSal / salidas.length) * 100) : 0;
+            const pctPra = practicas.length ? Math.round((nPra / practicas.length) * 100) : 0;
+
+            elSalTot.textContent = nSal;
+            elSalPct.textContent = `${pctSal}% de ${salidas.length}`;
+            elPraTot.textContent = nPra;
+            elPraPct.textContent = `${pctPra}% de ${practicas.length}`;
+
+            if (!nSal && !nPra) {
+                elLista.innerHTML = `<p class="text-xs text-slate-400">No se ha registrado el uso de "${escaparHTML(her)}" en salidas ni en prácticas.</p>`;
+                return;
+            }
+
+            const itemsHtml = [
+                ...salCoinc.map(s => `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-red-50/40 border border-red-200/70 rounded-xl px-3.5 py-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-red-100 text-red-800 font-bold text-[10px]">Salida</span>
+                            <span class="font-bold text-slate-800">${formatearFechaES(s.fecha)} · ${escaparHTML(s.hora || '')}</span>
+                            <span class="text-slate-600">${escaparHTML(s.zona || '')}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-500">${escaparHTML(s.guardia || '')}</span>
+                    </div>`),
+                ...praCoinc.map(p => `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50/40 border border-emerald-200/70 rounded-xl px-3.5 py-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">Práctica</span>
+                            <span class="font-bold text-slate-800">${formatearFechaES(p.fecha)}</span>
+                            <span class="text-slate-600">${escaparHTML((p.tipos || []).join(', ') || 'Práctica')}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-500">${escaparHTML(p.guardia || '')}</span>
+                    </div>`)
+            ].join('');
+
+            elLista.innerHTML = itemsHtml;
         }
 
         function poblarDesplegableCoincidenteCuadrante() {
@@ -2346,7 +2801,9 @@
                 const personas = new Set();
                 cuadrantes.forEach(c => {
                     if (!c.puestos) return;
-                    Object.values(c.puestos).forEach(p => { if (p && p.trim()) personas.add(p.trim()); });
+                    Object.values(c.puestos).forEach(p => {
+                        normalizarListaCuad(p).forEach(v => personas.add(v));
+                    });
                 });
                 Object.values(etiquetasCuadrante || {}).forEach(arr => {
                     if (Array.isArray(arr)) arr.forEach(p => { if (p && p.trim()) personas.add(p.trim()); });
@@ -2387,9 +2844,9 @@
             const coincidentes = [...cuadrantes]
                 .filter(c => {
                     if (!c.puestos) return false;
-                    if (puesto && persona) return (c.puestos[puesto] || '').trim() === persona;
-                    if (persona) return Object.values(c.puestos).some(v => (v || '').trim() === persona);
-                    if (puesto) return Boolean((c.puestos[puesto] || '').trim());
+                    if (puesto && persona) return normalizarListaCuad(c.puestos[puesto]).includes(persona);
+                    if (persona) return Object.values(c.puestos).some(v => normalizarListaCuad(v).includes(persona));
+                    if (puesto) return normalizarListaCuad(c.puestos[puesto]).length > 0;
                     return false;
                 })
                 .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
@@ -2407,13 +2864,13 @@
             elLista.innerHTML = coincidentes.map(c => {
                 const badges = CONFIG_CUADRANTE
                     .filter(item => {
-                        const val = (c.puestos && c.puestos[item.id] || '').trim();
-                        if (!val) return false;
+                        const vals = normalizarListaCuad(c.puestos && c.puestos[item.id]);
+                        if (!vals.length) return false;
                         if (puesto && item.id !== puesto) return false;
-                        if (persona && val !== persona) return false;
+                        if (persona && !vals.includes(persona)) return false;
                         return true;
                     })
-                    .map(item => `<span class="inline-flex items-center gap-1 bg-white text-slate-800 border border-slate-200 text-[10px] font-semibold px-2 py-0.5 rounded-full"><span class="text-slate-500">${item.label}:</span> ${escaparHTML(c.puestos[item.id])}</span>`)
+                    .map(item => `<span class="inline-flex items-center gap-1 bg-white text-slate-800 border border-slate-200 text-[10px] font-semibold px-2 py-0.5 rounded-full"><span class="text-slate-500">${item.label}:</span> ${escaparHTML(normalizarListaCuad(c.puestos[item.id]).join(', '))}</span>`)
                     .join('');
                 return `
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2">
@@ -2633,11 +3090,12 @@
         }
 
         function limpiarFiltrosInforme() {
-            ['inf-filtro-calle', 'inf-filtro-tipo-salida', 'inf-filtro-tecnica', 'inf-filtro-vehiculo', 'inf-filtro-tipo-practica', 'inf-filtro-tecnica-practica'].forEach(id => {
+            ['inf-filtro-calle', 'inf-filtro-tipo-salida', 'inf-filtro-tecnica', 'inf-filtro-vehiculo', 'inf-filtro-tipo-practica', 'inf-filtro-tecnica-practica', 'inf-filtro-herramienta'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
             renderizarVistaPreviaInforme();
+            renderizarHistorial();
         }
         function construirHTMLInforme(modo, fecha, desde, hasta) {
             const esTodo = modo === 'todo';
@@ -2659,9 +3117,10 @@
             const fVeh = document.getElementById('inf-filtro-vehiculo')?.value || '';
             const fTipoPra = document.getElementById('inf-filtro-tipo-practica')?.value || '';
             const fTecPra = document.getElementById('inf-filtro-tecnica-practica')?.value || '';
+            const fHer = document.getElementById('inf-filtro-herramienta')?.value || '';
 
-            const hayFiltroSal = Boolean(fCalle || fTipoSal || fTecSal || fVeh);
-            const hayFiltroPra = Boolean(fTipoPra || fTecPra);
+            const hayFiltroSal = Boolean(fCalle || fTipoSal || fTecSal || fVeh || fHer);
+            const hayFiltroPra = Boolean(fTipoPra || fTecPra || fHer);
             const hayAlgunFiltro = hayFiltroSal || hayFiltroPra;
 
             const salDia = (!hayAlgunFiltro || hayFiltroSal)
@@ -2671,6 +3130,7 @@
                         if (fTipoSal && !(s.etiquetas || []).includes(fTipoSal)) return false;
                         if (fTecSal && (s.requiereTecnica !== 'Sí' || !(s.tecnicas || []).includes(fTecSal))) return false;
                         if (fVeh && !(s.vehiculos || []).includes(fVeh)) return false;
+                        if (fHer && !(s.herramientas || []).includes(fHer)) return false;
                         return true;
                     })
                     .sort((a, b) => `${b.fecha || ''} ${b.hora || ''}`.localeCompare(`${a.fecha || ''} ${a.hora || ''}`))
@@ -2680,6 +3140,7 @@
                     .filter(p => {
                         if (fTipoPra && !(p.tipos || []).includes(fTipoPra)) return false;
                         if (fTecPra && !(p.tecnicas || []).includes(fTecPra)) return false;
+                        if (fHer && !(p.herramientas || []).includes(fHer)) return false;
                         return true;
                     })
                     .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))
@@ -2711,7 +3172,7 @@
                             .filter(item => c.puestos && c.puestos[item.id])
                             .map(item => `<div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"><span class="font-bold text-slate-600">${item.label}:</span> <span class="text-slate-900">${escaparHTML(c.puestos[item.id])}</span></div>`)
                             .join('');
-                        return `<div class="space-y-1.5">${mostrarFechaItem ? `<p class="text-xs font-bold text-slate-700">${escaparHTML(formatearFechaES(c.fecha))}</p>` : ''}<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${celdas}</div></div>`;
+                        return `<div class="space-y-1.5">${mostrarFechaItem ? `<p class="text-xs font-bold text-slate-700">${escaparHTML(formatearFechaES(c.fecha))}</p>` : ''}<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${celdas}</div>${c.diario ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-600 whitespace-pre-line"><strong class="text-slate-700">Diario:</strong> ${escaparHTML(c.diario)}</div>` : ''}</div>`;
                     }).join('')}
                 </div>` : '';
 
@@ -2833,88 +3294,112 @@
                     : `informe_guardiapps_${fecha}.pdf`;
 
             const cont = document.createElement('div');
-            cont.style.cssText = 'font-family:Inter,Arial,sans-serif;color:#0f172a;padding:24px;background:#fff;width:760px;';
+            cont.style.cssText = 'font-family:Inter,Arial,sans-serif;color:#0f172a;padding:18px;font-size:12px;';
             cont.innerHTML = `
-                <div style="border-bottom:3px solid #dc2626;padding-bottom:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;">
-                    <div>
-                        <h1 style="margin:0;font-size:20px;font-weight:800;color:#0f172a;">Guardiapps · Informe ${modo === 'todo' ? 'completo' : modo === 'rango' ? 'por rango' : 'diario'}</h1>
-                        <p style="margin:4px 0 0;font-size:12px;color:#475569;">${subtitulo}</p>
-                    </div>
-                    <span style="font-size:10px;color:#94a3b8;">Generado el ${escaparHTML(formatearFechaES(fechaHoyISO()))}</span>
+                <div style="border-bottom:2px solid #dc2626;padding-bottom:8px;margin-bottom:16px;">
+                    <h1 style="margin:0;font-size:19px;font-weight:800;">Guardiapps · Informe de Guardia</h1>
+                    <p style="margin:4px 0 0;color:#475569;font-size:12px;">${subtitulo}</p>
                 </div>
                 ${res.html}
             `;
-            document.body.appendChild(cont);
-            html2pdf()
-                .set({
-                    margin: 10,
-                    filename: nombreArchivo,
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                    html2canvas: { scale: 2 }
-                })
-                .from(cont)
-                .save()
-                .finally(() => {
-                    cont.remove();
-                    mostrarToast(
-                        modo === 'todo'
-                            ? 'PDF completo descargado'
-                            : modo === 'rango'
-                                ? `PDF descargado (${formatearFechaES(desde)} – ${formatearFechaES(hasta)})`
-                                : `PDF descargado (${formatearFechaES(fecha)})`
-                    );
-                });
+            mostrarToast('Generando informe PDF...');
+            html2pdf().set({
+                margin: [8, 8, 10, 8],
+                filename: nombreArchivo,
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            }).from(cont).save().then(() => mostrarToast('Informe PDF descargado'));
+        }
+
+        function exportarPDF() {
+            if (!salidas.length) return mostrarToast('No hay salidas para exportar');
+            if (typeof html2pdf === 'undefined') return mostrarToast('Generador PDF no disponible');
+            const cont = document.createElement('div');
+            cont.style.cssText = 'font-family:Inter,Arial,sans-serif;color:#0f172a;padding:16px;font-size:11px;';
+            const filas = [...salidas].sort((a,b)=>`${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`)).map(s=>`
+                <tr style="border-bottom:1px solid #e2e8f0;">
+                    <td style="padding:6px;white-space:nowrap;">${formatearFechaES(s.fecha)}<br><span style="color:#64748b;">${escaparHTML(s.hora)}</span></td>
+                    <td style="padding:6px;">${escaparHTML(s.zona||'')}</td>
+                    <td style="padding:6px;">${escaparHTML((s.etiquetas||[]).join(', '))}</td>
+                    <td style="padding:6px;">${escaparHTML(s.notas||'')}</td>
+                </tr>`).join('');
+            cont.innerHTML = `<h1 style="margin:0 0 8px;border-bottom:2px solid #dc2626;padding-bottom:6px;">Guardiapps · Historial (${salidas.length})</h1><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#f1f5f9;text-align:left;"><th style="padding:6px;">Fecha</th><th style="padding:6px;">Calle/Zona</th><th style="padding:6px;">Tipo</th><th style="padding:6px;">Notas</th></tr></thead><tbody>${filas}</tbody></table>`;
+            mostrarToast('Generando PDF...');
+            html2pdf().set({ margin: [8,8,10,8], filename: `salidas_guardiapps_${fechaHoyISO()}.pdf`, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(cont).save().then(()=>mostrarToast('PDF descargado'));
         }
 
         function cargarDatosEjemplo() {
-            const hoy = new Date(), fmt = (d) => { const x = new Date(hoy); x.setDate(x.getDate()-d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
-            const ej = [{ id: 'ej-1', fecha: fmt(2), hora: '18:35', nocturna: false, requiereTecnica: 'Sí', tecnicas: ['Ventilación'], guardia: 'Guardia A', vehiculos: ['BUP'], zona: 'Centro', etiquetas: ['Incendio urbano'], notas: 'Conato en cocina.' }];
-            salidas = [...salidas, ...ej.filter(e => !salidas.some(s => s.id === e.id))];
-            guardarEnStorage(); renderizarHistorial(); mostrarToast('Ejemplo cargado');
+            const hoy = new Date(), fm = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+            const d1 = new Date(hoy); d1.setDate(hoy.getDate()-2);
+            salidas.push({ id: 'ej-'+Date.now(), fecha: fm(d1), hora: '23:15', nocturna: true, requiereTecnica: 'Sí', tecnicas: ['Excarcelación'], guardia: 'Guardia A', parques: ['Parque Central'], vehiculos: ['BUP'], zona: 'A-2 km 12', etiquetas: ['Rescate / Tráfico'], notas: 'Ejemplo de intervención nocturna.' });
+            guardarEnStorage(); renderizarTodoFormulario(); mostrarToast('Ejemplo añadido'); cambiarPestana('historial');
         }
 
         function solicitarBorradoTotal() {
-            if (!salidas.length) return mostrarToast('No hay datos que borrar');
-            abrirModal('Borrar todo', `¿Eliminar permanentemente ${salidas.length} salidas?`, () => { salidas = []; guardarEnStorage(); renderizarHistorial(); renderizarEstadisticas(); });
+            if (!salidas.length) return mostrarToast('No hay salidas');
+            abrirModal('Borrar todo', `¿Eliminar las ${salidas.length} salidas?`, () => {
+                salidas = []; guardarEnStorage(); renderizarHistorial(); mostrarToast('Historial vaciado');
+            });
         }
 
-        function esSalidaNocturna(h) { if (!h || !h.includes(':')) return false; const [hh, mm] = h.split(':').map(Number); return hh*60+mm >= 22*60 || hh*60+mm <= 8*60+20; }
-        function renderizarVinculosFecha(fecha, origen) {
-            if (!fecha) return '';
-            const nSal = salidas.filter(x => x.fecha === fecha).length;
-            const nPra = practicas.filter(x => x.fecha === fecha).length;
-            const nCua = cuadrantes.filter(x => x.fecha === fecha).length;
-            const nPen = menus.filter(x => x.fecha === fecha).length;
-            const links = [];
-            if (origen !== 'salida' && nSal > 0) links.push(`<button type="button" onclick="event.stopPropagation();irARegistroFecha('historial','${fecha}')" class="px-2 py-0.5 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-semibold transition">🚒 ${nSal} ${nSal===1?'salida':'salidas'}</button>`);
-            if (origen !== 'practica' && nPra > 0) links.push(`<button type="button" onclick="event.stopPropagation();irARegistroFecha('practica','${fecha}')" class="px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold transition">✅ ${nPra} ${nPra===1?'práctica':'prácticas'}</button>`);
-            if (origen !== 'cuadrante' && nCua > 0) links.push(`<button type="button" onclick="event.stopPropagation();irARegistroFecha('cuadrante','${fecha}')" class="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-[11px] font-semibold transition">📋 ${nCua} ${nCua===1?'cuadrante':'cuadrantes'}</button>`);
-            if (origen !== 'menu' && nPen > 0) links.push(`<button type="button" onclick="event.stopPropagation();irARegistroFecha('menu','${fecha}')" class="px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold transition">🍽️ ${nPen} ${nPen===1?'peña':'peñas'}</button>`);
-            if (!links.length) return '';
-            return `<div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5"><span class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mr-0.5">Mismo día:</span>${links.join('')}</div>`;
+        function abrirModal(titulo, mensaje, callback) {
+            document.getElementById('modal-titulo').textContent = titulo;
+            document.getElementById('modal-mensaje').textContent = mensaje;
+            accionModalConfirmar = callback;
+            document.getElementById('modal-btn-confirmar').onclick = () => { if (accionModalConfirmar) accionModalConfirmar(); cerrarModal(); };
+            document.getElementById('modal-confirm').classList.remove('hidden');
         }
-        function irARegistroFecha(tab, fecha) {
+        function cerrarModal() { document.getElementById('modal-confirm').classList.add('hidden'); accionModalConfirmar = null; }
+
+        let toastTimer = null;
+        function mostrarToast(msg) {
+            const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden');
+            clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.add('hidden'), 2600);
+        }
+
+        function esSalidaNocturna(horaStr) {
+            if (!horaStr || !horaStr.includes(':')) return false;
+            const [h, m] = horaStr.split(':').map(Number); if (isNaN(h)||isNaN(m)) return false;
+            const min = h*60+m; return min >= 1320 || min <= 500;
+        }
+        function fechaHoyISO() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+        function formatearFechaES(iso) { if (!iso) return ''; const p=iso.split('-'); return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:iso; }
+        function formatearMesCorto(ym) { const m=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']; const p=ym.split('-'); return p.length===2?`${m[parseInt(p[1],10)-1]||p[1]} ${p[0].slice(2)}`:ym; }
+        function escaparHTML(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+
+        function renderizarVinculosFecha(fecha, excluir) {
+            if (!fecha) return '';
+            const items = [];
+            if (excluir !== 'salida') {
+                const n = salidas.filter(x => x.fecha === fecha).length;
+                if (n) items.push(`<button type="button" onclick="irAFechaVinculada('historial','${fecha}')" class="inline-flex items-center gap-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px] font-semibold px-2 py-0.5 rounded-full transition">🚒 ${n} ${n === 1 ? 'salida' : 'salidas'}</button>`);
+            }
+            if (excluir !== 'practica') {
+                const n = practicas.filter(x => x.fecha === fecha).length;
+                if (n) items.push(`<button type="button" onclick="irAFechaVinculada('practica','${fecha}')" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-semibold px-2 py-0.5 rounded-full transition">✅ ${n} ${n === 1 ? 'práctica' : 'prácticas'}</button>`);
+            }
+            if (excluir !== 'cuadrante') {
+                const n = cuadrantes.filter(x => x.fecha === fecha).length;
+                if (n) items.push(`<button type="button" onclick="irAFechaVinculada('cuadrante','${fecha}')" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-semibold px-2 py-0.5 rounded-full transition">📋 ${n} ${n === 1 ? 'cuadrante' : 'cuadrantes'}</button>`);
+            }
+            if (excluir !== 'menu') {
+                const n = menus.filter(x => x.fecha === fecha).length;
+                if (n) items.push(`<button type="button" onclick="irAFechaVinculada('menu','${fecha}')" class="inline-flex items-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-semibold px-2 py-0.5 rounded-full transition">🍽️ ${n} ${n === 1 ? 'peña' : 'peñas'}</button>`);
+            }
+            if (!items.length) return '';
+            return `<div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100"><span class="text-[10px] font-semibold text-slate-400">También este día:</span>${items.join('')}</div>`;
+        }
+
+        function irAFechaVinculada(tab, fecha) {
             cambiarPestana(tab);
             if (tab === 'historial') {
-                const elMes = document.getElementById('filtro-mes');
-                const elTxt = document.getElementById('filtro-texto');
-                const elEt = document.getElementById('filtro-etiqueta');
-                if (elTxt) elTxt.value = '';
-                if (elEt) elEt.value = '';
-                if (elMes && fecha && fecha.length >= 7) elMes.value = fecha.slice(0, 7);
-                renderizarHistorial();
-            } else if (tab === 'cuadrante') {
-                const c = cuadrantes.find(x => x.fecha === fecha);
-                if (c) editarCuadrante(c.id);
+                const modo = document.getElementById('informe-modo');
+                const infFecha = document.getElementById('informe-fecha');
+                if (modo) modo.value = 'fecha';
+                if (infFecha) infFecha.value = fecha;
+                cambiarModoInforme();
             }
         }
-        function abrirModal(t, m, cb) { document.getElementById('modal-titulo').textContent = t; document.getElementById('modal-mensaje').textContent = m; accionModalConfirmar = cb; document.getElementById('modal-btn-confirmar').onclick = () => { const a = accionModalConfirmar; cerrarModal(); if (a) a(); }; document.getElementById('modal-confirm').classList.remove('hidden'); }
-        function cerrarModal() { document.getElementById('modal-confirm').classList.add('hidden'); accionModalConfirmar = null; }
-        let toastT = null; function mostrarToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.add('hidden'), 2600); }
-        function fechaHoyISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-        function formatearFechaES(iso) { if (!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}/${m}/${y}`; }
-        function formatearMesCorto(ym) { const ms = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']; const [y,m] = ym.split('-'); return `${ms[parseInt(m,10)-1]} ${y.slice(2)}`; }
-        function escaparHTML(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     </script>
 </body>
 </html>
