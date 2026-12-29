@@ -1822,6 +1822,7 @@
                 cuadrantes = cuadrantes.filter(c => c.id !== id);
                 guardarEnStorage();
                 renderizarListaCuadrantes();
+                renderizarVistaPreviaInforme();
                 mostrarToast('Cuadrante eliminado');
             });
         }
@@ -2229,7 +2230,7 @@
         function eliminarSalida(id) {
             abrirModal('Eliminar salida', '¿Seguro que deseas borrar esta salida?', () => {
                 salidas = salidas.filter(s => s.id !== id);
-                guardarEnStorage(); renderizarHistorial(); mostrarToast('Salida eliminada');
+                guardarEnStorage(); renderizarHistorial(); renderizarVistaPreviaInforme(); mostrarToast('Salida eliminada');
             });
         }
 
@@ -2362,7 +2363,7 @@
         function eliminarPractica(id) {
             abrirModal('Eliminar práctica', '¿Seguro que deseas borrar esta práctica?', () => {
                 practicas = practicas.filter(p => p.id !== id);
-                guardarEnStorage(); renderizarListaPracticas(); renderizarHistorial(); mostrarToast('Práctica eliminada');
+                guardarEnStorage(); renderizarListaPracticas(); renderizarHistorial(); renderizarVistaPreviaInforme(); mostrarToast('Práctica eliminada');
             });
         }
 
@@ -2644,7 +2645,7 @@
         function eliminarMenu(id) {
             abrirModal('Eliminar peña', '¿Seguro que deseas borrar esta peña?', () => {
                 menus = menus.filter(m => m.id !== id);
-                guardarEnStorage(); renderizarListaMenus(); mostrarToast('Peña eliminada');
+                guardarEnStorage(); renderizarListaMenus(); renderizarVistaPreviaInforme(); mostrarToast('Peña eliminada');
             });
         }
         function renderizarListaMenus() {
@@ -3240,7 +3241,10 @@
                             return `<div class="bg-slate-50/60 border border-slate-200 rounded-xl p-3 space-y-1.5">
                                 <div class="flex flex-wrap justify-between items-center gap-2">
                                     <span class="text-[11px] font-bold text-slate-500">Registro de cuadrante</span>
-                                    <button type="button" data-pdf-hide="true" onclick="editarCuadrante('${c.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold transition">✏️ Editar</button>
+                                    <div class="flex items-center gap-1.5" data-pdf-hide="true">
+                                        <button type="button" data-pdf-hide="true" onclick="editarCuadrante('${c.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-semibold transition">✏️ Editar</button>
+                                        <button type="button" data-pdf-hide="true" onclick="eliminarCuadrante('${c.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-semibold transition">🗑️ Borrar</button>
+                                    </div>
                                 </div>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${celdas}</div>
                                 ${c.diario ? `<div class="bg-white border border-slate-200 rounded-xl p-2.5 text-xs text-slate-600 whitespace-pre-line"><strong class="text-slate-700">Diario:</strong> ${escaparHTML(c.diario)}</div>` : ''}
@@ -3268,6 +3272,7 @@
                                     <div class="flex items-center gap-2">
                                         <span class="text-slate-600">${escaparHTML(s.guardia || '')} · ${esSalidaNocturna(s.hora) ? 'Nocturna' : 'Diurna'}</span>
                                         <button type="button" data-pdf-hide="true" onclick="editarSalida('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-700 hover:text-red-700 text-[11px] font-semibold transition">✏️ Editar</button>
+                                        <button type="button" data-pdf-hide="true" onclick="eliminarSalida('${s.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-semibold transition">🗑️ Borrar</button>
                                     </div>
                                 </div>
                                 <div class="text-slate-700"><strong>Tipo:</strong> ${escaparHTML((s.etiquetas || []).join(', ') || '—')}</div>
@@ -3288,7 +3293,10 @@
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
                                 <div class="flex flex-wrap justify-between items-center gap-2">
                                     <span class="font-bold text-slate-900">${escaparHTML(p.guardia || 'Práctica')}</span>
-                                    <button type="button" data-pdf-hide="true" onclick="editarPractica('${p.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 text-[11px] font-semibold transition">✏️ Editar</button>
+                                    <div class="flex items-center gap-1.5" data-pdf-hide="true">
+                                        <button type="button" data-pdf-hide="true" onclick="editarPractica('${p.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-slate-700 hover:text-emerald-700 text-[11px] font-semibold transition">✏️ Editar</button>
+                                        <button type="button" data-pdf-hide="true" onclick="eliminarPractica('${p.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-semibold transition">🗑️ Borrar</button>
+                                    </div>
                                 </div>
                                 ${(p.tipos || []).length ? `<div class="text-slate-700"><strong>Tipos:</strong> ${escaparHTML(p.tipos.join(', '))}</div>` : ''}
                                 ${(p.tecnicas || []).length ? `<div class="text-amber-800"><strong>Técnicas:</strong> ${escaparHTML(p.tecnicas.join(', '))}</div>` : ''}
@@ -3307,6 +3315,7 @@
                                     <div class="flex items-center gap-2">
                                         ${(m.precio !== null && m.precio !== undefined && m.precio !== '') ? `<span class="text-emerald-700">${Number(m.precio).toFixed(2).replace('.', ',')} €</span>` : ''}
                                         <button type="button" data-pdf-hide="true" onclick="editarMenu('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-200 text-slate-700 hover:text-amber-800 text-[11px] font-semibold transition">✏️ Editar</button>
+                                        <button type="button" data-pdf-hide="true" onclick="eliminarMenu('${m.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-semibold transition">🗑️ Borrar</button>
                                     </div>
                                 </div>
                                 ${(m.almuerzo || []).length ? `<div class="text-amber-900"><strong>Almuerzo:</strong> ${escaparHTML(m.almuerzo.join(', '))}</div>` : ''}
