@@ -436,6 +436,21 @@
                         </div>
                     </div>
 
+                    <!-- Herramientas -->
+                    <div>
+                        <label for="select-herramienta-salida" class="block text-xs font-semibold text-slate-700 mb-1.5">Herramientas (multiopcional · desplegable)</label>
+                        <div class="flex flex-wrap gap-2 mb-2">
+                            <select id="select-herramienta-salida" onchange="seleccionarHerramientaDesplegable('salida', this.value); this.value='';" class="flex-1 min-w-[190px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-slate-700 outline-none">
+                                <option value="">Elegir herramienta del desplegable...</option>
+                            </select>
+                            <input type="text" id="nueva-herramienta-rapida" placeholder="Nueva herramienta..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarHerramientaRapida('salida');}" class="flex-1 min-w-[160px] rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-slate-700 outline-none">
+                            <button type="button" onclick="agregarHerramientaRapida('salida')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition shrink-0">
+                                + Añadir
+                            </button>
+                        </div>
+                        <div id="contenedor-chips-herramientas" class="flex flex-wrap gap-2"></div>
+                    </div>
+
                     <!-- Notas -->
                     <div>
                         <label for="notas" class="block text-xs font-semibold text-slate-700 mb-1.5">Notas y detalles de la intervención</label>
@@ -510,6 +525,20 @@
                                 + Añadir
                             </button>
                         </div>
+                    </div>
+
+                    <div>
+                        <label for="select-herramienta-practica" class="block text-xs font-semibold text-slate-700 mb-1.5">3. Herramientas (multiopcional · desplegable)</label>
+                        <div class="flex flex-wrap gap-2 mb-2">
+                            <select id="select-herramienta-practica" onchange="seleccionarHerramientaDesplegable('practica', this.value); this.value='';" class="flex-1 min-w-[190px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-slate-700 outline-none">
+                                <option value="">Elegir herramienta del desplegable...</option>
+                            </select>
+                            <input type="text" id="nueva-practica-herramienta-rapida" placeholder="Nueva herramienta..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarHerramientaRapida('practica');}" class="flex-1 min-w-[160px] rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-slate-700 outline-none">
+                            <button type="button" onclick="agregarHerramientaRapida('practica')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition shrink-0">
+                                + Añadir
+                            </button>
+                        </div>
+                        <div id="contenedor-chips-practica-herramientas" class="flex flex-wrap gap-2"></div>
                     </div>
 
                     <div>
@@ -1070,6 +1099,7 @@
         const STORAGE_ETIQUETAS = 'bomberos_etiquetas_v1';
         const STORAGE_TECNICAS = 'bomberos_tecnicas_v1';
         const STORAGE_VEHICULOS = 'bomberos_vehiculos_v1';
+        const STORAGE_HERRAMIENTAS = 'bomberos_herramientas_v1';
         const STORAGE_PARQUES = 'bomberos_parques_v1';
         const STORAGE_INSPECTORES = 'bomberos_inspectores_v1';
         const STORAGE_SUBINSPECTORES = 'bomberos_subinspectores_v1';
@@ -1088,6 +1118,7 @@
         const ETIQUETAS_POR_DEFECTO = ['Incendio urbano', 'Incendio forestal', 'Rescate / Tráfico', 'Asistencia técnica / Agua', 'Apertura de vivienda', 'Sanitario / Apoyo', 'Falsa alarma', 'Otros'];
         const TECNICAS_POR_DEFECTO = ['Ventilación', 'Excarcelación', 'Rescate en altura', 'Saneamiento', 'Contención / Derrames'];
         const VEHICULOS_POR_DEFECTO = ['BUP', 'BNP', 'AEA', 'FSV', 'UPC'];
+        const HERRAMIENTAS_POR_DEFECTO = ['Cizalla', 'Separador', 'Motosierra', 'Radial', 'Escalera', 'Cámara térmica'];
         const TIPOS_PRACTICA_POR_DEFECTO = ['Incendio interior', 'Rescate en altura', 'Excarcelación', 'Sanitario / RCP', 'Bomba y mangueras', 'Material / Equipos'];
         const SALIDA1_LABELS = { jefe: 'Jefe de dotación', conductor: 'Conductor', b1: 'B1', b2: 'B2', b3: 'B3', conductor2: 'Conductor 2', ae: 'AE' };
         const PALETA_COLORES = ['#dc2626', '#d97706', '#2563eb', '#059669', '#7c3aed', '#0891b2', '#64748b', '#db2777', '#ea580c', '#4f46e5', '#16a34a', '#9333ea'];
@@ -1116,7 +1147,7 @@
             { id: 'cvl', label: 'CVL', grupo: 'resto', badge: 'bg-indigo-700 text-white' }
         ];
 
-        let salidas = [], etiquetas = [], tecnicas = [], vehiculos = [], parques = [], inspectores = [], subinspectores = [], practicas = [], tiposPractica = [];
+        let salidas = [], etiquetas = [], tecnicas = [], vehiculos = [], herramientas = [], parques = [], inspectores = [], subinspectores = [], practicas = [], tiposPractica = [];
         let menus = [], etiquetasAlmuerzo = [], etiquetasCena = [];
         let salida1Roles = { jefe: [], conductor: [], bomberos: [], conductor2: [], ae: [] };
         let etiquetasCuadrante = { parque: [], inspector: [], subinspector: [], jd: [], resto: [] };
@@ -1126,6 +1157,7 @@
         let etiquetasSeleccionadas = new Set();
         let tecnicasSeleccionadas = new Set();
         let vehiculosSeleccionados = new Set();
+        let herramientasSeleccionadas = new Set();
         let parquesSeleccionados = new Set();
         let inspectoresSeleccionados = new Set();
         let subinspectoresSeleccionados = new Set();
@@ -1134,6 +1166,7 @@
         let salida3Seleccionados = { jefe: new Set(), conductor: new Set(), bomberos: new Set(), conductor2: new Set(), ae: new Set() };
         let practicaTiposSeleccionados = new Set();
         let practicaTecnicasSeleccionadas = new Set();
+        let practicaHerramientasSeleccionadas = new Set();
         let almuerzoSeleccionados = new Set();
         let cenaSeleccionados = new Set();
 
@@ -1170,6 +1203,7 @@
             if (!Array.isArray(etiquetas) || !etiquetas.length) etiquetas = [...ETIQUETAS_POR_DEFECTO];
             tecnicas = Array.isArray(leer(STORAGE_TECNICAS, [])) ? leer(STORAGE_TECNICAS, [...TECNICAS_POR_DEFECTO]) : [...TECNICAS_POR_DEFECTO];
             vehiculos = Array.isArray(leer(STORAGE_VEHICULOS, [])) ? leer(STORAGE_VEHICULOS, [...VEHICULOS_POR_DEFECTO]) : [...VEHICULOS_POR_DEFECTO];
+            herramientas = Array.isArray(leer(STORAGE_HERRAMIENTAS, [])) ? leer(STORAGE_HERRAMIENTAS, [...HERRAMIENTAS_POR_DEFECTO]) : [...HERRAMIENTAS_POR_DEFECTO];
             parques = Array.isArray(leer(STORAGE_PARQUES, [])) ? leer(STORAGE_PARQUES, []) : [];
             inspectores = Array.isArray(leer(STORAGE_INSPECTORES, [])) ? leer(STORAGE_INSPECTORES, []) : [];
             subinspectores = Array.isArray(leer(STORAGE_SUBINSPECTORES, [])) ? leer(STORAGE_SUBINSPECTORES, []) : [];
@@ -1207,6 +1241,7 @@
             localStorage.setItem(STORAGE_ETIQUETAS, JSON.stringify(etiquetas));
             localStorage.setItem(STORAGE_TECNICAS, JSON.stringify(tecnicas));
             localStorage.setItem(STORAGE_VEHICULOS, JSON.stringify(vehiculos));
+            localStorage.setItem(STORAGE_HERRAMIENTAS, JSON.stringify(herramientas));
             localStorage.setItem(STORAGE_PARQUES, JSON.stringify(parques));
             localStorage.setItem(STORAGE_INSPECTORES, JSON.stringify(inspectores));
             localStorage.setItem(STORAGE_SUBINSPECTORES, JSON.stringify(subinspectores));
@@ -1544,6 +1579,63 @@
             });
         }
 
+        function agregarHerramientaRapida(origen) {
+            const idInp = origen === 'practica' ? 'nueva-practica-herramienta-rapida' : 'nueva-herramienta-rapida';
+            const inp = document.getElementById(idInp), v = inp ? inp.value.trim() : '';
+            if (!v) return;
+            if (!herramientas.includes(v)) { herramientas.push(v); guardarEnStorage(); }
+            if (origen === 'practica') practicaHerramientasSeleccionadas.add(v);
+            else herramientasSeleccionadas.add(v);
+            inp.value = '';
+            renderizarChipsHerramientas(); renderizarChipsPracticaHerramientas();
+            mostrarToast(`Herramienta "${v}" añadida`);
+        }
+
+        function editarHerramienta(actual) {
+            abrirModalEditar('Editar herramienta', actual, (nuevo) => {
+                if (nuevo === actual || herramientas.includes(nuevo)) return;
+                herramientas = herramientas.map(h => h === actual ? nuevo : h);
+                if (herramientasSeleccionadas.delete(actual)) herramientasSeleccionadas.add(nuevo);
+                if (practicaHerramientasSeleccionadas.delete(actual)) practicaHerramientasSeleccionadas.add(nuevo);
+                salidas = salidas.map(s => ({ ...s, herramientas: (s.herramientas || []).map(h => h === actual ? nuevo : h) }));
+                practicas = practicas.map(p => ({ ...p, herramientas: (p.herramientas || []).map(h => h === actual ? nuevo : h) }));
+                guardarEnStorage(); renderizarChipsHerramientas(); renderizarChipsPracticaHerramientas();
+            });
+        }
+
+        function eliminarHerramienta(nombre) {
+            abrirModal('Eliminar herramienta', `¿Quitar "${nombre}"?`, () => {
+                herramientas = herramientas.filter(h => h !== nombre);
+                herramientasSeleccionadas.delete(nombre); practicaHerramientasSeleccionadas.delete(nombre);
+                guardarEnStorage(); renderizarChipsHerramientas(); renderizarChipsPracticaHerramientas();
+            });
+        }
+
+        function seleccionarHerramientaDesplegable(origen, valor) {
+            if (!valor) return;
+            const setSel = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
+            if (setSel.has(valor)) {
+                setSel.delete(valor);
+                mostrarToast(`Herramienta "${valor}" quitada`);
+            } else {
+                setSel.add(valor);
+                mostrarToast(`Herramienta "${valor}" añadida`);
+            }
+            if (origen === 'practica') renderizarChipsPracticaHerramientas();
+            else renderizarChipsHerramientas();
+        }
+
+        function actualizarSelectsHerramientas(setSelId, idSelect) {
+            const sel = document.getElementById(idSelect);
+            if (!sel) return;
+            const setActual = setSelId === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
+            const opciones = herramientas.map(h => {
+                const marcada = setActual.has(h) ? '✓ ' : '';
+                return `<option value="${escaparHTML(h)}">${marcada}${escaparHTML(h)}</option>`;
+            }).join('');
+            sel.innerHTML = `<option value="">Elegir herramienta del desplegable (${setActual.size} marcadas)...</option>${opciones}`;
+        }
+
         function editarRolSalida1(claveLista, actual) {
             abrirModalEditar(`Editar ${SALIDA1_LABELS[claveLista] || claveLista}`, actual, (nuevo) => {
                 if (nuevo === actual || salida1Roles[claveLista].includes(nuevo)) return;
@@ -1654,6 +1746,7 @@
                 salida2: leerSalidaInputs(2),
                 salida3: leerSalidaInputs(3),
                 vehiculos: Array.from(vehiculosSeleccionados),
+                herramientas: Array.from(herramientasSeleccionadas),
                 zona: document.getElementById('zona').value.trim(),
                 etiquetas: Array.from(etiquetasSeleccionadas),
                 notas: document.getElementById('notas').value.trim()
@@ -1684,6 +1777,7 @@
             etiquetasSeleccionadas = new Set(s.etiquetas || []);
             tecnicasSeleccionadas = new Set(s.tecnicas || []);
             vehiculosSeleccionados = new Set(s.vehiculos || []);
+            herramientasSeleccionadas = new Set(s.herramientas || []);
             parquesSeleccionados = new Set(s.parques || []);
             const elPar = document.getElementById('sal-parque');
             const elIns = document.getElementById('sal-inspector');
@@ -1720,6 +1814,7 @@
         function limpiarFormulario() {
             document.getElementById('form-salida').reset();
             establecerFechaHoraActual();
+            etiquetasSeleccionadas.clear(); tecnicasSeleccionadas.clear(); vehiculosSeleccionados.clear(); herramientasSeleccionadas.clear();
             const elPar = document.getElementById('sal-parque');
             const elIns = document.getElementById('sal-inspector');
             const elSub = document.getElementById('sal-subinspector');
@@ -1764,7 +1859,7 @@
                 if (et && !(s.etiquetas || []).includes(et)) return false;
                 if (mes && !(s.fecha || '').startsWith(mes)) return false;
                 if (txt) {
-                    const blob = [s.zona, s.notas, s.guardia, ...(s.parques || []), ...(s.etiquetas || []), ...(s.tecnicas || []), ...(s.vehiculos || [])].join(' ').toLowerCase();
+                    const blob = [s.zona, s.notas, s.guardia, ...(s.parques || []), ...(s.etiquetas || []), ...(s.tecnicas || []), ...(s.vehiculos || []), ...(s.herramientas || [])].join(' ').toLowerCase();
                     if (!blob.includes(txt)) return false;
                 }
                 return true;
@@ -1792,6 +1887,7 @@
                     <div class="flex flex-wrap gap-1.5">
                         ${(s.etiquetas || []).map(x => `<span class="bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">${escaparHTML(x)}</span>`).join('')}
                         ${s.requiereTecnica === 'Sí' ? (s.tecnicas || []).map(x => `<span class="bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">🛠 ${escaparHTML(x)}</span>`).join('') : ''}
+                        ${(s.herramientas || []).map(x => `<span class="bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">🔧 ${escaparHTML(x)}</span>`).join('')}
                     </div>
                     ${s.notas ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-100 whitespace-pre-line">${escaparHTML(s.notas)}</p>` : ''}
                     ${renderizarVinculosFecha(s.fecha, 'salida')}
@@ -1810,6 +1906,7 @@
                 guardia: document.getElementById('practica-guardia').value,
                 tipos: Array.from(practicaTiposSeleccionados),
                 tecnicas: Array.from(practicaTecnicasSeleccionadas),
+                herramientas: Array.from(practicaHerramientasSeleccionadas),
                 notas: document.getElementById('practica-notas').value.trim()
             };
             if (editId) {
@@ -1831,7 +1928,8 @@
             document.getElementById('practica-notas').value = p.notas || '';
             practicaTiposSeleccionados = new Set(p.tipos || []);
             practicaTecnicasSeleccionadas = new Set(p.tecnicas || []);
-            renderizarChipsTiposPractica(); renderizarChipsPracticaTecnicas();
+            practicaHerramientasSeleccionadas = new Set(p.herramientas || []);
+            renderizarChipsTiposPractica(); renderizarChipsPracticaTecnicas(); renderizarChipsPracticaHerramientas();
             document.getElementById('form-practica-titulo').textContent = 'Editar práctica';
             document.getElementById('btn-guardar-practica').querySelector('span').textContent = 'Actualizar práctica';
             document.getElementById('btn-cancelar-practica').classList.remove('hidden');
@@ -1848,8 +1946,8 @@
         function limpiarFormularioPractica() {
             document.getElementById('form-practica').reset();
             establecerFechaHoraActual();
-            practicaTiposSeleccionados.clear(); practicaTecnicasSeleccionadas.clear();
-            renderizarChipsTiposPractica(); renderizarChipsPracticaTecnicas();
+            practicaTiposSeleccionados.clear(); practicaTecnicasSeleccionadas.clear(); practicaHerramientasSeleccionadas.clear();
+            renderizarChipsTiposPractica(); renderizarChipsPracticaTecnicas(); renderizarChipsPracticaHerramientas();
         }
 
         function eliminarPractica(id) {
@@ -1875,6 +1973,7 @@
                             <div class="flex flex-wrap gap-1.5">
                                 ${(p.tipos||[]).map(t=>`<span class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">${escaparHTML(t)}</span>`).join('')}
                                 ${(p.tecnicas||[]).map(t=>`<span class="bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">🛠 ${escaparHTML(t)}</span>`).join('')}
+                                ${(p.herramientas||[]).map(t=>`<span class="bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">🔧 ${escaparHTML(t)}</span>`).join('')}
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
@@ -1891,9 +1990,11 @@
             renderizarChipsFormulario();
             renderizarChipsTecnicas();
             renderizarChipsVehiculos();
+            renderizarChipsHerramientas();
             renderizarChipsSalida1();
             renderizarChipsTiposPractica();
             renderizarChipsPracticaTecnicas();
+            renderizarChipsPracticaHerramientas();
         }
 
         function cambiarPestana(nombre) {
@@ -1911,7 +2012,7 @@
             });
             if (nombre === 'historial') renderizarHistorial();
             if (nombre === 'historial') { poblarDesplegablesInforme(); renderizarVistaPreviaInforme(); renderizarHistorial(); }
-            if (nombre === 'practica') { renderizarChipsTiposPractica(); renderizarChipsPracticaTecnicas(); renderizarListaPracticas(); }
+            if (nombre === 'practica') { renderizarChipsTiposPractica(); renderizarChipsPracticaTecnicas(); renderizarChipsPracticaHerramientas(); renderizarListaPracticas(); }
             if (nombre === 'cuadrante') { cargarCuadranteCampos(); renderizarListaCuadrantes(); }
             if (nombre === 'menu') { renderizarChipsMenu(); renderizarListaMenus(); }
             if (nombre === 'estadisticas') renderizarEstadisticas();
@@ -1984,6 +2085,14 @@
         }
         function renderizarChipsVehiculos() {
             renderizarChipsGenerico('contenedor-chips-vehiculos', vehiculos, vehiculosSeleccionados, 'chip-vehiculo-selected', 'bg-slate-50 text-slate-700 border-slate-300 hover:border-slate-500', editarVehiculo, eliminarVehiculo, 'Sin vehículos todavía.');
+        }
+        function renderizarChipsHerramientas() {
+            actualizarSelectsHerramientas('salida', 'select-herramienta-salida');
+            renderizarChipsGenerico('contenedor-chips-herramientas', Array.from(herramientasSeleccionadas), herramientasSeleccionadas, 'chip-vehiculo-selected', 'bg-slate-50 text-slate-700 border-slate-300 hover:border-slate-500', editarHerramienta, eliminarHerramienta, 'Ninguna herramienta seleccionada.');
+        }
+        function renderizarChipsPracticaHerramientas() {
+            actualizarSelectsHerramientas('practica', 'select-herramienta-practica');
+            renderizarChipsGenerico('contenedor-chips-practica-herramientas', Array.from(practicaHerramientasSeleccionadas), practicaHerramientasSeleccionadas, 'chip-vehiculo-selected', 'bg-white text-slate-700 border-slate-300 hover:border-slate-500', editarHerramienta, eliminarHerramienta, 'Ninguna herramienta seleccionada.');
         }
         function renderizarChipsTiposPractica() {
             renderizarChipsGenerico('contenedor-chips-tipos-practica', tiposPractica, practicaTiposSeleccionados, 'chip-selected', 'bg-slate-50 text-slate-700 border-slate-300 hover:border-red-400', editarTipoPractica, eliminarTipoPractica, 'Sin tipos de práctica todavía.');
@@ -2501,6 +2610,35 @@
             if (wrapRango) wrapRango.classList.toggle('hidden', modo !== 'rango');
             renderizarVistaPreviaInforme();
         }
+
+        function poblarDesplegablesInforme() {
+            const dlCalles = document.getElementById('dl-inf-calles');
+            if (dlCalles) {
+                const calles = Array.from(new Set(salidas.map(s => (s.zona || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'es'));
+                dlCalles.innerHTML = calles.map(c => `<option value="${escaparHTML(c)}"></option>`).join('');
+            }
+            const fillSelect = (id, labelVacio, items) => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                const prev = sel.value;
+                const unicos = Array.from(new Set(items.filter(Boolean))).sort((a, b) => a.localeCompare(b, 'es'));
+                sel.innerHTML = `<option value="">${labelVacio}</option>` + unicos.map(v => `<option value="${escaparHTML(v)}">${escaparHTML(v)}</option>`).join('');
+                if (prev && unicos.includes(prev)) sel.value = prev;
+            };
+            fillSelect('inf-filtro-tipo-salida', 'Todos los tipos', [...(etiquetas || []), ...salidas.flatMap(s => s.etiquetas || [])]);
+            fillSelect('inf-filtro-tecnica', 'Todas las técnicas', [...(tecnicas || []), ...salidas.flatMap(s => s.tecnicas || [])]);
+            fillSelect('inf-filtro-vehiculo', 'Todos los vehículos', [...(vehiculos || []), ...salidas.flatMap(s => s.vehiculos || [])]);
+            fillSelect('inf-filtro-tipo-practica', 'Todos los tipos', [...(tiposPractica || []), ...practicas.flatMap(p => p.tipos || [])]);
+            fillSelect('inf-filtro-tecnica-practica', 'Todas las técnicas', [...(tecnicas || []), ...practicas.flatMap(p => p.tecnicas || [])]);
+        }
+
+        function limpiarFiltrosInforme() {
+            ['inf-filtro-calle', 'inf-filtro-tipo-salida', 'inf-filtro-tecnica', 'inf-filtro-vehiculo', 'inf-filtro-tipo-practica', 'inf-filtro-tecnica-practica'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            renderizarVistaPreviaInforme();
+        }
         function construirHTMLInforme(modo, fecha, desde, hasta) {
             const esTodo = modo === 'todo';
             const esRango = modo === 'rango';
@@ -2599,6 +2737,7 @@
                             <div class="text-slate-700"><strong>Tipo:</strong> ${escaparHTML((s.etiquetas || []).join(', ') || '—')}</div>
                             ${s.requiereTecnica === 'Sí' ? `<div class="text-amber-800"><strong>Técnicas:</strong> ${escaparHTML((s.tecnicas || []).join(', ') || 'Sí')}</div>` : ''}
                             ${(s.vehiculos || []).length ? `<div class="text-slate-700"><strong>Vehículos:</strong> ${escaparHTML(s.vehiculos.join(', '))}</div>` : ''}
+                            ${(s.herramientas || []).length ? `<div class="text-slate-700"><strong>Herramientas:</strong> ${escaparHTML(s.herramientas.join(', '))}</div>` : ''}
                             ${mandos.length ? `<div class="text-slate-700"><strong>Mandos:</strong> ${escaparHTML(mandos.join(' · '))}</div>` : ''}
                             ${dotaciones.length ? `<div class="text-slate-700"><strong>Dotaciones:</strong> ${escaparHTML(dotaciones.join(' | '))}</div>` : ''}
                             ${s.notas ? `<div class="text-slate-600 whitespace-pre-line"><strong>Notas:</strong> ${escaparHTML(s.notas)}</div>` : ''}
@@ -2614,6 +2753,7 @@
                             <div class="font-bold text-slate-900">${mostrarFechaItem ? `${escaparHTML(formatearFechaES(p.fecha))} · ` : ''}${escaparHTML(p.guardia || '')}</div>
                             ${(p.tipos || []).length ? `<div class="text-slate-700"><strong>Tipos:</strong> ${escaparHTML(p.tipos.join(', '))}</div>` : ''}
                             ${(p.tecnicas || []).length ? `<div class="text-amber-800"><strong>Técnicas:</strong> ${escaparHTML(p.tecnicas.join(', '))}</div>` : ''}
+                            ${(p.herramientas || []).length ? `<div class="text-slate-700"><strong>Herramientas:</strong> ${escaparHTML(p.herramientas.join(', '))}</div>` : ''}
                             ${p.notas ? `<div class="text-slate-600 whitespace-pre-line"><strong>Notas:</strong> ${escaparHTML(p.notas)}</div>` : ''}
                         </div>`).join('')}
                 </div>` : '';
