@@ -451,6 +451,14 @@
                     </div>
                 </form>
             </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-sm font-bold text-slate-800">Salidas registradas</h3>
+                    <span id="contador-resultados" class="text-xs text-slate-500">0 salidas</span>
+                </div>
+                <div id="lista-salidas-pestana" class="space-y-3"></div>
+            </div>
         </section>
 
         <!-- SECCIÓN 2: PRÁCTICA -->
@@ -787,8 +795,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
-                        <span id="contador-resultados">Mostrando 0 salidas</span>
+                    <div class="flex items-center justify-end text-xs text-slate-500 pt-1">
                         <span class="text-[11px] text-slate-400">Clic derecho (PC) o mantén pulsada una salida (móvil) para editarla o borrarla.</span>
                     </div>
                 </div>
@@ -2216,8 +2223,8 @@
 
         function renderizarHistorial() {
             const lista = document.getElementById('lista-salidas');
+            const listaPestana = document.getElementById('lista-salidas-pestana');
             const cnt = document.getElementById('contador-resultados');
-            if (!lista || !cnt) return;
             const txt = (document.getElementById('filtro-texto')?.value || '').trim().toLowerCase();
             const et = document.getElementById('filtro-etiqueta')?.value || '';
             const mes = document.getElementById('filtro-mes')?.value || '';
@@ -2234,36 +2241,45 @@
                 return true;
             });
 
-            cnt.textContent = `Mostrando ${filtradas.length} ${filtradas.length === 1 ? 'salida' : 'salidas'}`;
-            if (!filtradas.length) {
-                lista.innerHTML = '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">No hay salidas que coincidan con el filtro.</div>';
-                return;
+            if (cnt) {
+                cnt.textContent = `${filtradas.length} ${filtradas.length === 1 ? 'salida' : 'salidas'}`;
             }
-            lista.innerHTML = '';
-            filtradas.forEach(s => {
-                const art = document.createElement('article');
-                art.className = 'bg-white rounded-2xl border border-slate-200 p-4 space-y-2 select-none cursor-pointer hover:border-slate-400 transition';
-                const noct = esSalidaNocturna(s.hora);
-                art.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                            <span class="font-bold text-slate-900">${formatearFechaES(s.fecha)} · ${escaparHTML(s.hora || '')}</span>
-                            <span class="px-2 py-0.5 rounded-md font-semibold ${noct ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-800'}">${noct ? 'Nocturna' : 'Diurna'}</span>
-                            <span class="bg-slate-100 text-slate-700 font-medium px-2 py-0.5 rounded-md">${escaparHTML(s.guardia || '')}</span>
-                        </div>
-                        <span class="text-xs font-bold text-slate-700">${escaparHTML(s.zona || '')}</span>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                        ${(s.etiquetas || []).map(x => `<span class="bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">${escaparHTML(x)}</span>`).join('')}
-                        ${s.requiereTecnica === 'Sí' ? (s.tecnicas || []).map(x => `<span class="bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">🛠 ${escaparHTML(x)}</span>`).join('') : ''}
-                        ${(s.herramientas || []).map(x => `<span class="bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">🔧 ${escaparHTML(x)}</span>`).join('')}
-                    </div>
-                    ${s.notas ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-100 whitespace-pre-line">${escaparHTML(s.notas)}</p>` : ''}
-                    ${renderizarVinculosFecha(s.fecha, 'salida')}
-                `;
-                vincularMenuChip(art, `${formatearFechaES(s.fecha)} · ${s.zona || 'Salida'}`, () => editarSalida(s.id), () => eliminarSalida(s.id));
-                lista.appendChild(art);
-            });
+
+            if (listaPestana) {
+                if (!filtradas.length) {
+                    listaPestana.innerHTML = '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">Aún no has registrado ninguna salida.</div>';
+                } else {
+                    listaPestana.innerHTML = filtradas.map(s => {
+                        const noct = esSalidaNocturna(s.hora);
+                        return `
+                        <article class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                                <div class="space-y-1.5">
+                                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                                        <span class="font-bold text-slate-800">${formatearFechaES(s.fecha)}${s.hora ? ` · ${escaparHTML(s.hora)}` : ''}</span>
+                                        <span class="px-2 py-0.5 rounded-md font-semibold ${noct ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-800'}">${noct ? 'Nocturna' : 'Diurna'}</span>
+                                        <span class="bg-slate-100 text-slate-700 font-medium px-2 py-0.5 rounded-md">${escaparHTML(s.guardia || '')}</span>
+                                        ${s.zona ? `<span class="font-bold text-slate-700">${escaparHTML(s.zona)}</span>` : ''}
+                                    </div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${(s.etiquetas || []).map(x => `<span class="bg-red-50 text-red-700 border border-red-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">${escaparHTML(x)}</span>`).join('')}
+                                        ${s.requiereTecnica === 'Sí' ? (s.tecnicas || []).map(x => `<span class="bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">🛠 ${escaparHTML(x)}</span>`).join('') : ''}
+                                        ${(s.vehiculos || []).map(x => `<span class="bg-slate-800 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">🚒 ${escaparHTML(x)}</span>`).join('')}
+                                        ${(s.herramientas || []).map(x => `<span class="bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">🔧 ${escaparHTML(x)}</span>`).join('')}
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button onclick="editarSalida('${s.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Editar</button>
+                                    <button onclick="eliminarSalida('${s.id}')" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">Borrar</button>
+                                </div>
+                            </div>
+                            ${s.notas ? `<p class="text-xs sm:text-sm text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100 whitespace-pre-line">${escaparHTML(s.notas)}</p>` : ''}
+                            ${renderizarVinculosFecha(s.fecha, 'salida')}
+                        </article>`;
+                    }).join('');
+                }
+            }
+            if (lista) lista.innerHTML = '';
         }
 
         function guardarPractica(e) {
@@ -2379,7 +2395,7 @@
                     btn.classList.add('text-slate-300', 'border-transparent');
                 }
             });
-            if (nombre === 'nueva') vincularDropdownsPersonalizados();
+            if (nombre === 'nueva') { vincularDropdownsPersonalizados(); renderizarHistorial(); }
             if (nombre === 'historial') { poblarDesplegablesInforme(); renderizarVistaPreviaInforme(); renderizarHistorial(); }
             if (nombre === 'practica') { renderizarChipsTiposPractica(); renderizarChipsPracticaTecnicas(); renderizarChipsPracticaHerramientas(); renderizarListaPracticas(); vincularDropdownsPersonalizados(); }
             if (nombre === 'cuadrante') { cargarCuadranteCampos(); renderizarListaCuadrantes(); vincularDropdownsPersonalizados(); }
@@ -3164,79 +3180,123 @@
                 return { hayDatos: false, html: `<div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">${msg}</div>` };
             }
 
-            const bloqueCuadrante = cuadDia.length ? `
-                <div class="space-y-2">
-                    <h3 class="text-sm font-extrabold uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-1">📋 Cuadrante (${cuadDia.length})</h3>
-                    ${cuadDia.map(c => {
-                        const celdas = CONFIG_CUADRANTE
-                            .filter(item => c.puestos && c.puestos[item.id])
-                            .map(item => `<div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"><span class="font-bold text-slate-600">${item.label}:</span> <span class="text-slate-900">${escaparHTML(c.puestos[item.id])}</span></div>`)
-                            .join('');
-                        return `<div class="space-y-1.5">${mostrarFechaItem ? `<p class="text-xs font-bold text-slate-700">${escaparHTML(formatearFechaES(c.fecha))}</p>` : ''}<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${celdas}</div>${c.diario ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-600 whitespace-pre-line"><strong class="text-slate-700">Diario:</strong> ${escaparHTML(c.diario)}</div>` : ''}</div>`;
-                    }).join('')}
-                </div>` : '';
+            // Agrupar todos los registros por fecha, ordenando de la más actual a la más antigua
+            const mapaFechas = new Map();
+            const obtenerGrupo = (f) => {
+                const key = f || 'sin-fecha';
+                if (!mapaFechas.has(key)) {
+                    mapaFechas.set(key, { cuadrantes: [], salidas: [], practicas: [], penas: [] });
+                }
+                return mapaFechas.get(key);
+            };
+            cuadDia.forEach(c => obtenerGrupo(c.fecha).cuadrantes.push(c));
+            salDia.forEach(s => obtenerGrupo(s.fecha).salidas.push(s));
+            praDia.forEach(p => obtenerGrupo(p.fecha).practicas.push(p));
+            penDia.forEach(m => obtenerGrupo(m.fecha).penas.push(m));
 
-            const bloqueSalidas = salDia.length ? `
-                <div class="space-y-2">
-                    <h3 class="text-sm font-extrabold uppercase tracking-wide text-red-700 border-b border-red-200 pb-1">🚒 Salidas (${salDia.length})</h3>
-                    ${salDia.map(s => {
-                        const mandos = [];
-                        if ((s.inspectores || []).length) mandos.push(`Inspector: ${s.inspectores.join(', ')}`);
-                        if ((s.subinspectores || []).length) mandos.push(`Subinspector: ${s.subinspectores.join(', ')}`);
-                        const dotaciones = [1, 2, 3].map(n => {
-                            const sal = s[`salida${n}`];
-                            if (!sal) return '';
-                            const partes = Object.entries(sal).filter(([, arr]) => Array.isArray(arr) && arr.length).map(([k, arr]) => `${(k === 'b1' || k === 'b2' || k === 'b3') ? `B${n}${k[1]}` : (SALIDA1_LABELS[k] || k)}: ${arr.join(', ')}`);
-                            return partes.length ? `S${n}: ${partes.join(' · ')}` : '';
-                        }).filter(Boolean);
-                        return `
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
-                            <div class="flex flex-wrap justify-between gap-2 font-bold text-slate-900">
-                                <span>${mostrarFechaItem ? `${escaparHTML(formatearFechaES(s.fecha))} · ` : ''}${escaparHTML(s.hora || '—')} · ${escaparHTML(s.zona || 'Sin zona')}</span>
-                                <span class="text-slate-600">${escaparHTML(s.guardia || '')} · ${esSalidaNocturna(s.hora) ? 'Nocturna' : 'Diurna'}</span>
+            const fechasOrdenadas = Array.from(mapaFechas.keys()).sort((a, b) => {
+                if (a === 'sin-fecha') return 1;
+                if (b === 'sin-fecha') return -1;
+                return b.localeCompare(a);
+            });
+
+            const bloquesPorDia = fechasOrdenadas.map(f => {
+                const g = mapaFechas.get(f);
+                const tituloFecha = f === 'sin-fecha' ? 'Sin fecha' : formatearFechaES(f);
+
+                const bloqueCuadrante = g.cuadrantes.length ? `
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-1">📋 Cuadrante (${g.cuadrantes.length})</h4>
+                        ${g.cuadrantes.map(c => {
+                            const celdas = CONFIG_CUADRANTE
+                                .filter(item => c.puestos && c.puestos[item.id])
+                                .map(item => `<div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"><span class="font-bold text-slate-600">${item.label}:</span> <span class="text-slate-900">${escaparHTML(c.puestos[item.id])}</span></div>`)
+                                .join('');
+                            return `<div class="space-y-1.5"><div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${celdas}</div>${c.diario ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-600 whitespace-pre-line"><strong class="text-slate-700">Diario:</strong> ${escaparHTML(c.diario)}</div>` : ''}</div>`;
+                        }).join('')}
+                    </div>` : '';
+
+                const bloqueSalidas = g.salidas.length ? `
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-red-700 border-b border-red-200 pb-1">🚒 Salidas (${g.salidas.length})</h4>
+                        ${g.salidas.map(s => {
+                            const mandos = [];
+                            if ((s.inspectores || []).length) mandos.push(`Inspector: ${s.inspectores.join(', ')}`);
+                            if ((s.subinspectores || []).length) mandos.push(`Subinspector: ${s.subinspectores.join(', ')}`);
+                            const dotaciones = [1, 2, 3].map(n => {
+                                const sal = s[`salida${n}`];
+                                if (!sal) return '';
+                                const partes = Object.entries(sal).filter(([, arr]) => Array.isArray(arr) && arr.length).map(([k, arr]) => `${(k === 'b1' || k === 'b2' || k === 'b3') ? `B${n}${k[1]}` : (SALIDA1_LABELS[k] || k)}: ${arr.join(', ')}`);
+                                return partes.length ? `S${n}: ${partes.join(' · ')}` : '';
+                            }).filter(Boolean);
+                            return `
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
+                                <div class="flex flex-wrap justify-between gap-2 font-bold text-slate-900">
+                                    <span>${escaparHTML(s.hora || '—')} · ${escaparHTML(s.zona || 'Sin zona')}</span>
+                                    <span class="text-slate-600">${escaparHTML(s.guardia || '')} · ${esSalidaNocturna(s.hora) ? 'Nocturna' : 'Diurna'}</span>
+                                </div>
+                                <div class="text-slate-700"><strong>Tipo:</strong> ${escaparHTML((s.etiquetas || []).join(', ') || '—')}</div>
+                                ${s.requiereTecnica === 'Sí' ? `<div class="text-amber-800"><strong>Técnicas:</strong> ${escaparHTML((s.tecnicas || []).join(', ') || 'Sí')}</div>` : ''}
+                                ${(s.vehiculos || []).length ? `<div class="text-slate-700"><strong>Vehículos:</strong> ${escaparHTML(s.vehiculos.join(', '))}</div>` : ''}
+                                ${(s.herramientas || []).length ? `<div class="text-slate-700"><strong>Herramientas:</strong> ${escaparHTML(s.herramientas.join(', '))}</div>` : ''}
+                                ${mandos.length ? `<div class="text-slate-700"><strong>Mandos:</strong> ${escaparHTML(mandos.join(' · '))}</div>` : ''}
+                                ${dotaciones.length ? `<div class="text-slate-700"><strong>Dotaciones:</strong> ${escaparHTML(dotaciones.join(' | '))}</div>` : ''}
+                                ${s.notas ? `<div class="text-slate-600 whitespace-pre-line"><strong>Notas:</strong> ${escaparHTML(s.notas)}</div>` : ''}
+                            </div>`;
+                        }).join('')}
+                    </div>` : '';
+
+                const bloquePracticas = g.practicas.length ? `
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-emerald-700 border-b border-emerald-200 pb-1">✅ Prácticas (${g.practicas.length})</h4>
+                        ${g.practicas.map(p => `
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
+                                <div class="font-bold text-slate-900">${escaparHTML(p.guardia || 'Práctica')}</div>
+                                ${(p.tipos || []).length ? `<div class="text-slate-700"><strong>Tipos:</strong> ${escaparHTML(p.tipos.join(', '))}</div>` : ''}
+                                ${(p.tecnicas || []).length ? `<div class="text-amber-800"><strong>Técnicas:</strong> ${escaparHTML(p.tecnicas.join(', '))}</div>` : ''}
+                                ${(p.herramientas || []).length ? `<div class="text-slate-700"><strong>Herramientas:</strong> ${escaparHTML(p.herramientas.join(', '))}</div>` : ''}
+                                ${p.notas ? `<div class="text-slate-600 whitespace-pre-line"><strong>Notas:</strong> ${escaparHTML(p.notas)}</div>` : ''}
+                            </div>`).join('')}
+                    </div>` : '';
+
+                const bloquePena = g.penas.length ? `
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-amber-700 border-b border-amber-200 pb-1">🍽️ Peña (${g.penas.length})</h4>
+                        ${g.penas.map(m => `
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
+                                <div class="flex flex-wrap justify-between gap-2 font-bold text-slate-900">
+                                    <span>${escaparHTML(m.guardia || 'Peña')}</span>
+                                    ${(m.precio !== null && m.precio !== undefined && m.precio !== '') ? `<span class="text-emerald-700">${Number(m.precio).toFixed(2).replace('.', ',')} €</span>` : ''}
+                                </div>
+                                ${(m.almuerzo || []).length ? `<div class="text-amber-800"><strong>Almuerzo:</strong> ${escaparHTML(m.almuerzo.join(', '))}</div>` : ''}
+                                ${(m.cena || []).length ? `<div class="text-indigo-800"><strong>Cena:</strong> ${escaparHTML(m.cena.join(', '))}</div>` : ''}
+                                ${m.notas ? `<div class="text-slate-600 whitespace-pre-line"><strong>Notas:</strong> ${escaparHTML(m.notas)}</div>` : ''}
+                            </div>`).join('')}
+                    </div>` : '';
+
+                return `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                            <h3 class="text-sm font-extrabold text-slate-900">📅 ${escaparHTML(tituloFecha)}</h3>
+                            <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                                ${g.cuadrantes.length ? `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">📋 ${g.cuadrantes.length}</span>` : ''}
+                                ${g.salidas.length ? `<span class="bg-red-50 text-red-700 border border-red-200 px-2 py-0.5 rounded-full">🚒 ${g.salidas.length}</span>` : ''}
+                                ${g.practicas.length ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">✅ ${g.practicas.length}</span>` : ''}
+                                ${g.penas.length ? `<span class="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full">🍽️ ${g.penas.length}</span>` : ''}
                             </div>
-                            <div class="text-slate-700"><strong>Tipo:</strong> ${escaparHTML((s.etiquetas || []).join(', ') || '—')}</div>
-                            ${s.requiereTecnica === 'Sí' ? `<div class="text-amber-800"><strong>Técnicas:</strong> ${escaparHTML((s.tecnicas || []).join(', ') || 'Sí')}</div>` : ''}
-                            ${(s.vehiculos || []).length ? `<div class="text-slate-700"><strong>Vehículos:</strong> ${escaparHTML(s.vehiculos.join(', '))}</div>` : ''}
-                            ${(s.herramientas || []).length ? `<div class="text-slate-700"><strong>Herramientas:</strong> ${escaparHTML(s.herramientas.join(', '))}</div>` : ''}
-                            ${mandos.length ? `<div class="text-slate-700"><strong>Mandos:</strong> ${escaparHTML(mandos.join(' · '))}</div>` : ''}
-                            ${dotaciones.length ? `<div class="text-slate-700"><strong>Dotaciones:</strong> ${escaparHTML(dotaciones.join(' | '))}</div>` : ''}
-                            ${s.notas ? `<div class="text-slate-600 whitespace-pre-line"><strong>Notas:</strong> ${escaparHTML(s.notas)}</div>` : ''}
-                        </div>`;
-                    }).join('')}
-                </div>` : '';
-
-            const bloquePracticas = praDia.length ? `
-                <div class="space-y-2">
-                    <h3 class="text-sm font-extrabold uppercase tracking-wide text-emerald-700 border-b border-emerald-200 pb-1">✅ Prácticas (${praDia.length})</h3>
-                    ${praDia.map(p => `
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
-                            <div class="font-bold text-slate-900">${mostrarFechaItem ? `${escaparHTML(formatearFechaES(p.fecha))} · ` : ''}${escaparHTML(p.guardia || '')}</div>
-                            ${(p.tipos || []).length ? `<div class="text-slate-700"><strong>Tipos:</strong> ${escaparHTML(p.tipos.join(', '))}</div>` : ''}
-                            ${(p.tecnicas || []).length ? `<div class="text-amber-800"><strong>Técnicas:</strong> ${escaparHTML(p.tecnicas.join(', '))}</div>` : ''}
-                            ${(p.herramientas || []).length ? `<div class="text-slate-700"><strong>Herramientas:</strong> ${escaparHTML(p.herramientas.join(', '))}</div>` : ''}
-                            ${p.notas ? `<div class="text-slate-600 whitespace-pre-line"><strong>Notas:</strong> ${escaparHTML(p.notas)}</div>` : ''}
-                        </div>`).join('')}
-                </div>` : '';
-
-            const bloquePena = penDia.length ? `
-                <div class="space-y-2">
-                    <h3 class="text-sm font-extrabold uppercase tracking-wide text-amber-700 border-b border-amber-200 pb-1">🍽️ Peña (${penDia.length})</h3>
-                    ${penDia.map(m => `
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
-                            <div class="flex flex-wrap justify-between gap-2 font-bold text-slate-900">
-                                <span>${mostrarFechaItem ? `${escaparHTML(formatearFechaES(m.fecha))} · ` : ''}${escaparHTML(m.guardia || '')}</span>
-                                ${(m.precio !== null && m.precio !== undefined && m.precio !== '') ? `<span class="text-emerald-700">${Number(m.precio).toFixed(2).replace('.', ',')} €</span>` : ''}
-                            </div>
-                            ${(m.almuerzo || []).length ? `<div class="text-amber-800"><strong>Almuerzo:</strong> ${escaparHTML(m.almuerzo.join(', '))}</div>` : ''}
-                            ${(m.cena || []).length ? `<div class="text-indigo-800"><strong>Cena:</strong> ${escaparHTML(m.cena.join(', '))}</div>` : ''}
-                            ${m.notas ? `<div class="text-slate-600 whitespace-pre-line"><strong>Notas:</strong> ${escaparHTML(m.notas)}</div>` : ''}
-                        </div>`).join('')}
-                </div>` : '';
+                        </div>
+                        <div class="space-y-4">
+                            ${bloqueCuadrante}
+                            ${bloqueSalidas}
+                            ${bloquePracticas}
+                            ${bloquePena}
+                        </div>
+                    </div>`;
+            }).join('');
 
             return {
                 hayDatos: true,
-                html: `<div class="space-y-5">${bloqueCuadrante}${bloqueSalidas}${bloquePracticas}${bloquePena}</div>`
+                html: `<div class="space-y-4">${bloquesPorDia}</div>`
             };
         }
 
