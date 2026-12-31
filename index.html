@@ -1268,6 +1268,27 @@
             }
         }
 
+        function cambiarPestana(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => {
+                sec.classList.toggle('hidden', sec.id !== `tab-${tabId}`);
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('tab-active', btn.dataset.tab === tabId);
+            });
+            if (tabId === 'historial') {
+                if (typeof poblarDesplegablesInforme === 'function') poblarDesplegablesInforme();
+                if (typeof renderizarVistaPreviaInforme === 'function') renderizarVistaPreviaInforme();
+                if (typeof renderizarHistorial === 'function') renderizarHistorial();
+            } else if (tabId === 'estadisticas') {
+                if (typeof poblarDesplegableCoincidente === 'function') poblarDesplegableCoincidente();
+                if (typeof actualizarStatCoincidente === 'function') actualizarStatCoincidente();
+                if (typeof actualizarStatCoincidenteCuadrante === 'function') actualizarStatCoincidenteCuadrante();
+                if (typeof renderizarEstadisticas === 'function') renderizarEstadisticas();
+            } else if (tabId === 'nueva' || tabId === 'practica') {
+                if (typeof vincularDropdownsPersonalizados === 'function') vincularDropdownsPersonalizados();
+            }
+        }
+
         window.onload = function () {
             try {
                 cargarEstado();
@@ -1350,9 +1371,18 @@
             localStorage.setItem(STORAGE_MENU_CENA, JSON.stringify(etiquetasCena));
             localStorage.setItem(STORAGE_CUADRANTE_ETIQUETAS, JSON.stringify(etiquetasCuadrante));
             localStorage.setItem(STORAGE_CUADRANTES, JSON.stringify(cuadrantes));
-            actualizarBadgeTotal();
+            if (typeof actualizarBadgeTotal === 'function') {
+                actualizarBadgeTotal();
+            }
             if (typeof escribirArchivoJSONVinculado === 'function') {
                 escribirArchivoJSONVinculado();
+            }
+        }
+
+        function actualizarBadgeTotal() {
+            const el = document.getElementById('contador-resultados');
+            if (el) {
+                el.textContent = `${salidas.length} ${salidas.length === 1 ? 'salida' : 'salidas'}`;
             }
         }
 
@@ -1494,6 +1524,126 @@
             renderizarChipsHerramientas(origen);
         }
 
+        function agregarHerramientaRapida(origen = 'salida') {
+            const inputId = origen === 'practica' ? 'input-herramienta-practica' : 'input-herramienta-salida';
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) {
+                mostrarToast('Escribe el nombre de la herramienta');
+                return;
+            }
+            const existente = herramientas.find(h => h.toLowerCase() === val.toLowerCase());
+            const nombreFinal = existente || val;
+            if (!existente) {
+                herramientas.push(nombreFinal);
+                guardarEnStorage();
+            }
+            const setSel = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
+            setSel.add(nombreFinal);
+            input.value = '';
+            renderizarChipsHerramientas(origen);
+            cerrarDropdownCustom();
+            mostrarToast(existente ? `«${nombreFinal}» seleccionada` : `Herramienta «${nombreFinal}» añadida`);
+        }
+
+        function abrirModalOpcionesChip(nombre, onEditar, onEliminar) {
+            const modal = document.getElementById('modal-opciones-chip');
+            const titulo = document.getElementById('modal-opciones-titulo');
+            const btnEditar = document.getElementById('btn-opcion-editar-chip');
+            const btnEliminar = document.getElementById('btn-opcion-eliminar-chip');
+            if (!modal || !titulo || !btnEditar || !btnEliminar) return;
+            titulo.textContent = nombre;
+            btnEditar.onclick = () => {
+                cerrarModalOpcionesChip();
+                if (typeof onEditar === 'function') onEditar(nombre);
+            };
+            btnEliminar.onclick = () => {
+                cerrarModalOpcionesChip();
+                if (typeof onEliminar === 'function') onEliminar(nombre);
+            };
+            modal.classList.remove('hidden');
+        }
+
+        function cerrarModalOpcionesChip() {
+            const modal = document.getElementById('modal-opciones-chip');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function abrirModalEditarChip(tituloTexto, valorActual, onGuardar) {
+            const modal = document.getElementById('modal-editar-chip');
+            const titulo = document.getElementById('modal-editar-titulo');
+            const input = document.getElementById('modal-editar-input');
+            const btnGuardar = document.getElementById('modal-editar-btn-guardar');
+            if (!modal || !titulo || !input || !btnGuardar) return;
+            titulo.textContent = tituloTexto;
+            input.value = valorActual || '';
+            accionGuardarEdicionChip = onGuardar;
+            btnGuardar.onclick = () => {
+                const nuevo = input.value.trim();
+                if (!nuevo) return mostrarToast('El nombre no puede estar vacío');
+                if (typeof accionGuardarEdicionChip === 'function') accionGuardarEdicionChip(nuevo);
+                cerrarModalEditar();
+            };
+            input.onkeydown = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    btnGuardar.click();
+                }
+            };
+            modal.classList.remove('hidden');
+            setTimeout(() => { input.focus(); input.select(); }, 50);
+        }
+
+        function cerrarModalEditar() {
+            const modal = document.getElementById('modal-editar-chip');
+            if (modal) modal.classList.add('hidden');
+            accionGuardarEdicionChip = null;
+        }
+
+        function editarHerramienta(nombreAntiguo) {
+            cerrarDropdownCustom();
+            abrirModalEditarChip('Editar herramienta', nombreAntiguo, (nuevoNombre) => {
+                if (nuevoNombre === nombreAntiguo) return;
+                herramientas = Array.from(new Set(herramientas.map(h => h === nombreAntiguo ? nuevoNombre : h)));
+                if (herramientasSeleccionadas.has(nombreAntiguo)) {
+                    herramientasSeleccionadas.delete(nombreAntiguo);
+                    herramientasSeleccionadas.add(nuevoNombre);
+                }
+                if (practicaHerramientasSeleccionadas.has(nombreAntiguo)) {
+                    practicaHerramientasSeleccionadas.delete(nombreAntiguo);
+                    practicaHerramientasSeleccionadas.add(nuevoNombre);
+                }
+                salidas.forEach(s => {
+                    if (Array.isArray(s.herramientas) && s.herramientas.includes(nombreAntiguo)) {
+                        s.herramientas = Array.from(new Set(s.herramientas.map(h => h === nombreAntiguo ? nuevoNombre : h)));
+                    }
+                });
+                practicas.forEach(p => {
+                    if (Array.isArray(p.herramientas) && p.herramientas.includes(nombreAntiguo)) {
+                        p.herramientas = Array.from(new Set(p.herramientas.map(h => h === nombreAntiguo ? nuevoNombre : h)));
+                    }
+                });
+                guardarEnStorage();
+                renderizarChipsHerramientas('salida');
+                renderizarChipsHerramientas('practica');
+                mostrarToast(`Herramienta renombrada a «${nuevoNombre}»`);
+            });
+        }
+
+        function eliminarHerramienta(nombre) {
+            cerrarDropdownCustom();
+            abrirModal('Eliminar herramienta', `¿Eliminar «${nombre}» de la lista de herramientas? (No se borrarán las salidas ya guardadas)`, () => {
+                herramientas = herramientas.filter(h => h !== nombre);
+                herramientasSeleccionadas.delete(nombre);
+                practicaHerramientasSeleccionadas.delete(nombre);
+                guardarEnStorage();
+                renderizarChipsHerramientas('salida');
+                renderizarChipsHerramientas('practica');
+                mostrarToast(`Herramienta «${nombre}» eliminada`);
+            });
+        }
+
         function vincularDropdownsPersonalizados() {
             const inputs = document.querySelectorAll('input[data-custom-herramienta]');
             const panel = document.getElementById('dd-custom-panel');
@@ -1520,29 +1670,39 @@
 
                     const btnSel = document.createElement('button');
                     btnSel.type = 'button';
-                    btnSel.className = 'flex-1 text-left text-xs font-semibold text-slate-800 flex items-center gap-2 py-0.5';
+                    btnSel.className = 'flex-1 text-left text-xs font-semibold text-slate-800 flex items-center gap-2 py-0.5 select-none';
                     const marcada = setSel.has(h);
                     btnSel.innerHTML = `<span class="w-4 text-center ${marcada ? 'text-emerald-600' : 'text-slate-300'}">${marcada ? '✓' : '•'}</span><span>${escaparHTML(h)}</span>`;
+
+                    let pressTimer = null;
+                    let pulsacionLargaActivada = false;
+
+                    btnSel.addEventListener('touchstart', () => {
+                        pulsacionLargaActivada = false;
+                        pressTimer = setTimeout(() => {
+                            pulsacionLargaActivada = true;
+                            abrirModalOpcionesChip(h, editarHerramienta, eliminarHerramienta);
+                        }, 550);
+                    }, { passive: true });
+                    btnSel.addEventListener('touchend', () => { clearTimeout(pressTimer); });
+                    btnSel.addEventListener('touchmove', () => { clearTimeout(pressTimer); });
+                    btnSel.addEventListener('touchcancel', () => { clearTimeout(pressTimer); });
+
+                    btnSel.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        abrirModalOpcionesChip(h, editarHerramienta, eliminarHerramienta);
+                    });
+
                     btnSel.onmousedown = (e) => {
+                        if (e.button !== 0 || pulsacionLargaActivada) return;
                         e.preventDefault();
                         seleccionarHerramientaDesplegable(origen, h);
                         input.value = '';
                         renderizarOpciones(input);
                     };
 
-                    const btnOpc = document.createElement('button');
-                    btnOpc.type = 'button';
-                    btnOpc.title = 'Editar o eliminar';
-                    btnOpc.className = 'px-2 py-0.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 text-sm font-bold leading-none transition shrink-0';
-                    btnOpc.textContent = '⋮';
-                    btnOpc.onmousedown = (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        abrirModalOpcionesChip(h, editarHerramienta, eliminarHerramienta);
-                    };
-
                     fila.appendChild(btnSel);
-                    fila.appendChild(btnOpc);
                     listaEl.appendChild(fila);
                 });
             };
