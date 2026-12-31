@@ -1084,7 +1084,26 @@
                 <label class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
                     <div>
                         <p class="text-sm font-bold text-slate-800">Autodescarga JSON</p>
-                        <p class="text-xs text-slate-500">Descarga automáticamente una copia JSON cada vez que guardas una salida.</p>
+                        <p class="text-xs text-slate-500">Descarga automáticamente una copia JSON cada vez que guardas una salida, práctica, peña o cuadrante.</p>
+                    </div>
+                    <input type="checkbox" id="chk-autodescarga-json" onchange="guardarPreferenciaAutodescarga()" class="w-5 h-5 accent-red-600 rounded">
+                </label>
+
+                <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-bold text-blue-950">Archivo JSON vinculado (PC · Auto-sobrescritura)</p>
+                        <p id="estado-archivo-vinculado" class="text-xs text-blue-800/80 mt-0.5">Ningún archivo vinculado. Pulsa «Vincular archivo» para elegir la ruta donde se sobrescribirá siempre.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="vincularArchivoJSON()" class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition shadow-sm">
+                            Vincular archivo
+                        </button>
+                        <button type="button" id="btn-desvincular-json" onclick="desvincularArchivoJSON()" class="hidden px-3 py-2.5 rounded-xl bg-white hover:bg-red-50 text-red-700 border border-red-200 text-xs font-bold transition">
+                            Desvincular
+                        </button>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <button type="button" onclick="exportarJSON()" class="px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Exportar JSON</button>
                     <label class="px-4 py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold text-center cursor-pointer transition">
@@ -1241,6 +1260,7 @@
         let chartPracticasTipos = null, chartPracticasTecnicas = null;
         let chartAlmuerzo = null, chartCena = null;
         let autodescargaJSON = false;
+        let fileHandleJSON = null;
 
         window.onload = function () {
             try {
@@ -1258,6 +1278,7 @@
                 actualizarBadgeTotal();
                 const chk = document.getElementById('chk-autodescarga-json');
                 if (chk) chk.checked = autodescargaJSON;
+                restaurarHandleJSON();
                 cambiarPestana('cuadrante');
             } catch (err) {
                 console.error('Error al inicializar Guardiapps:', err);
@@ -1324,410 +1345,128 @@
             localStorage.setItem(STORAGE_CUADRANTE_ETIQUETAS, JSON.stringify(etiquetasCuadrante));
             localStorage.setItem(STORAGE_CUADRANTES, JSON.stringify(cuadrantes));
             actualizarBadgeTotal();
+            if (typeof escribirArchivoJSONVinculado === 'function') {
+                escribirArchivoJSONVinculado();
+            }
         }
 
-        function guardarPreferenciaAutodescarga() {
-            const chk = document.getElementById('chk-autodescarga-json');
-            autodescargaJSON = !!(chk && chk.checked);
-            localStorage.setItem(STORAGE_AUTODESCARGA, JSON.stringify(autodescargaJSON));
-            mostrarToast(autodescargaJSON ? 'Autodescarga JSON activada' : 'Autodescarga JSON desactivada');
-        }
-
-        function establecerFechaHoraActual() {
-            const ahora = new Date();
-            const f = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
-            const h = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
-            ['fecha', 'practica-fecha', 'menu-fecha', 'cuadrante-fecha', 'informe-fecha', 'informe-desde', 'informe-hasta'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el && !el.value) el.value = f;
-            });
-            const elH = document.getElementById('hora');
-            if (elH) elH.value = h;
-        }
-
-        // --- CUADRANTE ---
-        function normalizarListaCuad(valor) {
-            if (Array.isArray(valor)) return valor.map(v => String(v || '').trim()).filter(Boolean);
-            if (typeof valor === 'string') return valor.split(',').map(v => v.trim()).filter(Boolean);
+        function normalizarListaCuad(val) {
+            if (Array.isArray(val)) return val.map(v => String(v || '').trim()).filter(Boolean);
+            if (typeof val === 'string') return val.split(',').map(v => v.trim()).filter(Boolean);
             return [];
         }
 
-        function renderizarChipsCuadranteMulti(campo) {
-            const cont = document.getElementById(`cuad-chips-${campo}`);
-            if (!cont) return;
-            const lista = cuadMultiSeleccionados[campo] || [];
-            if (!lista.length) {
-                cont.innerHTML = '';
-                return;
-            }
-            cont.innerHTML = lista.map((v, idx) => `
-                <span class="inline-flex items-center gap-1 bg-white text-slate-800 border border-slate-300 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-xs">
-                    <span>${escaparHTML(v)}</span>
-                    <button type="button" onclick="quitarEtiquetaCuadranteMulti('${campo}', ${idx})" class="text-slate-400 hover:text-red-600 font-bold leading-none ml-0.5" title="Quitar">&times;</button>
-                </span>
-            `).join('');
+        function actualizarDatalistsCuadrante() {
+            const grupos = ['parque', 'inspector', 'subinspector', 'jd', 'resto'];
+            grupos.forEach(g => {
+                const dl = document.getElementById('dl-cuad-' + g);
+                if (!dl) return;
+                const lista = Array.isArray(etiquetasCuadrante[g]) ? etiquetasCuadrante[g] : [];
+                const unicos = Array.from(new Set(lista.map(v => String(v || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'es'));
+                dl.innerHTML = unicos.map(v => `<option value="${escaparHTML(v)}"></option>`).join('');
+            });
         }
 
-        function quitarEtiquetaCuadranteMulti(campo, idx) {
-            if (!Array.isArray(cuadMultiSeleccionados[campo])) return;
-            cuadMultiSeleccionados[campo].splice(idx, 1);
-            guardarCampoCuadrante(campo, cuadMultiSeleccionados[campo].join(', '));
-            renderizarChipsCuadranteMulti(campo);
+        function guardarFechaCuadrante(val) {
+            try { localStorage.setItem(STORAGE_CUADRANTE_FECHA, JSON.stringify(val || '')); } catch (e) {}
+        }
+
+        function guardarCampoCuadrante(id, val) {
+            try {
+                const raw = localStorage.getItem(STORAGE_CUADRANTE_CAMPOS);
+                const obj = raw ? JSON.parse(raw) : {};
+                obj[id] = val;
+                localStorage.setItem(STORAGE_CUADRANTE_CAMPOS, JSON.stringify(obj));
+            } catch (e) {}
+        }
+
+        function renderizarChipsCuadranteMulti(id) {
+            const cont = document.getElementById('chips-cuad-' + id);
+            if (!cont) return;
+            const lista = cuadMultiSeleccionados[id] || [];
+            cont.innerHTML = lista.map((v, idx) => `
+                <span class="inline-flex items-center gap-1 bg-slate-800 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                    ${escaparHTML(v)}
+                    <button type="button" onclick="quitarChipCuadranteMulti('${id}', ${idx})" class="hover:text-red-300 font-bold leading-none">&times;</button>
+                </span>`).join('');
+        }
+
+        function quitarChipCuadranteMulti(id, idx) {
+            if (!Array.isArray(cuadMultiSeleccionados[id])) return;
+            cuadMultiSeleccionados[id].splice(idx, 1);
+            renderizarChipsCuadranteMulti(id);
+            guardarCampoCuadrante(id, cuadMultiSeleccionados[id].join(', '));
+        }
+
+        function agregarChipCuadranteMulti(id, grupo) {
+            const el = document.getElementById('cuad-' + id);
+            if (!el) return;
+            const v = el.value.trim();
+            if (!v) return;
+            if (!Array.isArray(cuadMultiSeleccionados[id])) cuadMultiSeleccionados[id] = [];
+            if (!cuadMultiSeleccionados[id].includes(v)) cuadMultiSeleccionados[id].push(v);
+            if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
+            if (!etiquetasCuadrante[grupo].includes(v)) {
+                etiquetasCuadrante[grupo].push(v);
+                localStorage.setItem(STORAGE_CUADRANTE_ETIQUETAS, JSON.stringify(etiquetasCuadrante));
+                actualizarDatalistsCuadrante();
+            }
+            el.value = '';
+            renderizarChipsCuadranteMulti(id);
+            guardarCampoCuadrante(id, cuadMultiSeleccionados[id].join(', '));
         }
 
         function renderizarGridCuadrante() {
             const grid = document.getElementById('cuadrante-grid');
             if (!grid) return;
             grid.innerHTML = CONFIG_CUADRANTE.map(item => `
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-bold ${item.badge}">${item.label}</span>
-                        ${item.multi ? '<span class="text-[10px] font-medium text-slate-400">Varias opciones</span>' : ''}
-                    </div>
-                    <div class="flex gap-1.5">
-                        <input
-                            id="cuad-${item.id}"
-                            type="text"
-                            list="dl-cuad-${item.grupo}"
-                            placeholder="${item.multi ? 'Añadir opción...' : 'Seleccionar o añadir...'}"
-                            onchange="${item.multi ? `agregarEtiquetaCuadrante('${item.id}','${item.grupo}', true)` : `guardarCampoCuadrante('${item.id}', this.value)`}"
-                            onkeydown="if(event.key==='Enter'){event.preventDefault();agregarEtiquetaCuadrante('${item.id}','${item.grupo}');}"
-                            class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs focus:ring-2 focus:ring-red-500 outline-none"
-                        >
-                        <button
-                            type="button"
-                            title="${item.multi ? 'Añadir opción' : 'Guardar en el desplegable'}"
-                            onclick="agregarEtiquetaCuadrante('${item.id}','${item.grupo}')"
-                            class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0"
-                        >+</button>
-                    </div>
-                    ${item.multi ? `<div id="cuad-chips-${item.id}" class="flex flex-wrap gap-1.5 pt-0.5"></div>` : ''}
-                </div>
-            `).join('');
-            ['parque', 'inspector', 'subinspector'].forEach(renderizarChipsCuadranteMulti);
-            vincularDropdownsPersonalizados();
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
+                    <label for="cuad-${item.id}" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold ${item.badge}">${item.label}</label>
+                    ${item.multi ? `
+                        <div class="flex gap-1.5">
+                            <input type="text" id="cuad-${item.id}" list="dl-cuad-${item.grupo}" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarChipCuadranteMulti('${item.id}','${item.grupo}');}" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-red-500 outline-none">
+                            <button type="button" onclick="agregarChipCuadranteMulti('${item.id}','${item.grupo}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">+</button>
+                        </div>
+                        <div id="chips-cuad-${item.id}" class="flex flex-wrap gap-1"></div>
+                    ` : `
+                        <input type="text" id="cuad-${item.id}" list="dl-cuad-${item.grupo}" oninput="guardarCampoCuadrante('${item.id}', this.value)" placeholder="Seleccionar o escribir..." class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-red-500 outline-none">
+                    `}
+                </div>`).join('');
+            actualizarDatalistsCuadrante();
         }
 
-        // --- DESPLEGABLE PERSONALIZADO (clic derecho / pulsación larga / icono ⋮) ---
-        let ddInputActivo = null;
-        let ddGrupoActivo = null;
-
-        function obtenerGrupoDeDatalist(input) {
-            const listId = input.getAttribute('data-custom-list') || input.getAttribute('list') || '';
-            if (listId === 'dl-cuad-parque') return 'parque';
-            if (listId === 'dl-cuad-inspector') return 'inspector';
-            if (listId === 'dl-cuad-subinspector') return 'subinspector';
-            if (listId === 'dl-cuad-jd') return 'jd';
-            if (listId === 'dl-cuad-resto') return 'resto';
-            return null;
-        }
-
-        function vincularDropdownsPersonalizados() {
-            document.querySelectorAll('input[list^="dl-cuad-"], input[data-custom-list^="dl-cuad-"]').forEach(input => {
-                if (input.dataset.ddBound === '1') return;
-                const grupo = obtenerGrupoDeDatalist(input);
-                if (!grupo) return;
-                input.dataset.ddBound = '1';
-                input.setAttribute('data-custom-list', input.getAttribute('list') || `dl-cuad-${grupo}`);
-                input.removeAttribute('list');
-                input.setAttribute('autocomplete', 'off');
-
-                input.addEventListener('focus', () => abrirDropdownCustom(input, grupo));
-                input.addEventListener('click', () => abrirDropdownCustom(input, grupo));
-                input.addEventListener('input', () => abrirDropdownCustom(input, grupo));
-                input.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape') cerrarDropdownCustom();
-                });
-            });
-
-            document.querySelectorAll('input[data-custom-herramienta]').forEach(input => {
-                if (input.dataset.ddHerBound === '1') return;
-                const origen = input.dataset.customHerramienta;
-                input.dataset.ddHerBound = '1';
-                input.addEventListener('focus', () => abrirDropdownHerramientas(input, origen));
-                input.addEventListener('click', () => abrirDropdownHerramientas(input, origen));
-                input.addEventListener('input', () => abrirDropdownHerramientas(input, origen));
-                input.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape') cerrarDropdownCustom();
-                });
-            });
-        }
-
-        function abrirDropdownCustom(input, grupo) {
-            const panel = document.getElementById('dd-custom-panel');
-            const listaEl = document.getElementById('dd-custom-lista');
-            if (!panel || !listaEl) return;
-
-            ddInputActivo = input;
-            ddGrupoActivo = grupo;
-
-            const q = (input.value || '').trim().toLowerCase();
-            const opciones = (etiquetasCuadrante[grupo] || [])
-                .filter(v => !q || v.toLowerCase().includes(q))
-                .sort((a, b) => a.localeCompare(b, 'es'));
-
-            listaEl.innerHTML = '';
-            if (!opciones.length) {
-                listaEl.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-slate-400">Sin opciones guardadas. Escribe un nombre y pulsa +.</div>';
-            } else {
-                opciones.forEach(valor => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'w-full text-left px-3.5 py-2.5 text-xs font-medium text-slate-800 hover:bg-red-50 hover:text-red-700 active:bg-red-100 flex items-center justify-between gap-2 transition select-none';
-                    btn.innerHTML = `<span class="truncate flex-1">${escaparHTML(valor)}</span><span class="dd-opt-menu text-slate-500 hover:text-red-700 hover:bg-red-100 font-bold text-sm leading-none px-2 py-1 -my-1 -mr-1.5 rounded-lg shrink-0" title="Editar o eliminar">⋮</span>`;
-
-                    const menuIcon = btn.querySelector('.dd-opt-menu');
-                    if (menuIcon) {
-                        menuIcon.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            abrirModalOpcionesChip(
-                                valor,
-                                (v) => editarOpcionGrupoCuadrante(grupo, v),
-                                (v) => eliminarOpcionGrupoCuadrante(grupo, v)
-                            );
-                        });
+        function cargarCuadranteCampos() {
+            if (editCuadranteId) return;
+            try {
+                const fRaw = localStorage.getItem(STORAGE_CUADRANTE_FECHA);
+                const elF = document.getElementById('cuadrante-fecha');
+                if (elF) elF.value = (fRaw ? JSON.parse(fRaw) : '') || elF.value || fechaHoyISO();
+                const raw = localStorage.getItem(STORAGE_CUADRANTE_CAMPOS);
+                const obj = raw ? JSON.parse(raw) : {};
+                CONFIG_CUADRANTE.forEach(item => {
+                    const el = document.getElementById('cuad-' + item.id);
+                    const val = obj[item.id] || '';
+                    if (item.multi) {
+                        cuadMultiSeleccionados[item.id] = normalizarListaCuad(val);
+                        if (el) el.value = '';
+                        renderizarChipsCuadranteMulti(item.id);
+                    } else if (el) {
+                        el.value = val;
                     }
-
-                    const ignorar = vincularMenuChip(
-                        btn,
-                        valor,
-                        (v) => editarOpcionGrupoCuadrante(grupo, v),
-                        (v) => eliminarOpcionGrupoCuadrante(grupo, v)
-                    );
-
-                    btn.addEventListener('click', (e) => {
-                        if (ignorar()) { e.preventDefault(); return; }
-                        input.value = valor;
-                        input.dispatchEvent(new Event('change', { bubbles: true }));
-                        cerrarDropdownCustom();
-                    });
-                    listaEl.appendChild(btn);
                 });
-            }
-
-            const rect = input.getBoundingClientRect();
-            const ancho = Math.max(rect.width, 220);
-            let left = rect.left;
-            if (left + ancho > window.innerWidth - 12) left = Math.max(12, window.innerWidth - ancho - 12);
-            panel.style.width = `${ancho}px`;
-            panel.style.left = `${left}px`;
-            panel.style.top = '0px';
-            panel.classList.remove('hidden');
-
-            const alturaPanel = Math.min(panel.offsetHeight || 220, 240);
-            const espacioAbajo = window.innerHeight - rect.bottom - 12;
-            let top;
-            if (espacioAbajo >= alturaPanel || espacioAbajo >= rect.top) {
-                top = rect.bottom + 4;
-            } else {
-                top = Math.max(12, rect.top - alturaPanel - 4);
-            }
-            panel.style.top = `${top}px`;
-        }
-
-        function abrirDropdownHerramientas(input, origen) {
-            const panel = document.getElementById('dd-custom-panel');
-            const listaEl = document.getElementById('dd-custom-lista');
-            if (!panel || !listaEl) return;
-
-            ddInputActivo = input;
-            ddGrupoActivo = 'herramientas';
-
-            const q = (input.value || '').trim().toLowerCase();
-            const setActual = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
-            const opciones = (herramientas || [])
-                .filter(v => !q || v.toLowerCase().includes(q))
-                .sort((a, b) => a.localeCompare(b, 'es'));
-
-            listaEl.innerHTML = '';
-            if (!opciones.length) {
-                listaEl.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-slate-400">Sin herramientas guardadas. Escribe un nombre y pulsa + Añadir.</div>';
-            } else {
-                opciones.forEach(valor => {
-                    const marcada = setActual.has(valor);
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = `w-full text-left px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 transition select-none ${marcada ? 'bg-slate-900 text-white' : 'text-slate-800 hover:bg-red-50 hover:text-red-700 active:bg-red-100'}`;
-                    btn.innerHTML = `<span class="truncate flex-1">${marcada ? '✓ ' : ''}${escaparHTML(valor)}</span><span class="dd-opt-menu ${marcada ? 'text-slate-200 hover:bg-slate-700' : 'text-slate-500 hover:text-red-700 hover:bg-red-100'} font-bold text-sm leading-none px-2 py-1 -my-1 -mr-1.5 rounded-lg shrink-0" title="Editar o eliminar">⋮</span>`;
-
-                    const menuIcon = btn.querySelector('.dd-opt-menu');
-                    if (menuIcon) {
-                        menuIcon.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            abrirModalOpcionesChip(
-                                valor,
-                                (v) => { cerrarDropdownCustom(); editarHerramienta(v); },
-                                (v) => { cerrarDropdownCustom(); eliminarHerramienta(v); }
-                            );
-                        });
-                    }
-
-                    const ignorar = vincularMenuChip(
-                        btn,
-                        valor,
-                        (v) => { cerrarDropdownCustom(); editarHerramienta(v); },
-                        (v) => { cerrarDropdownCustom(); eliminarHerramienta(v); }
-                    );
-
-                    btn.addEventListener('click', (e) => {
-                        if (ignorar()) { e.preventDefault(); return; }
-                        seleccionarHerramientaDesplegable(origen, valor);
-                        input.value = '';
-                        abrirDropdownHerramientas(input, origen);
-                    });
-                    listaEl.appendChild(btn);
-                });
-            }
-
-            const rect = input.getBoundingClientRect();
-            const ancho = Math.max(rect.width, 240);
-            let left = rect.left;
-            if (left + ancho > window.innerWidth - 12) left = Math.max(12, window.innerWidth - ancho - 12);
-            let top = rect.bottom + 4;
-            if (top + 220 > window.innerHeight && rect.top > 220) {
-                top = Math.max(12, rect.top - 220);
-            }
-            panel.style.width = `${ancho}px`;
-            panel.style.left = `${left}px`;
-            panel.style.top = `${top}px`;
-            panel.classList.remove('hidden');
+                const elDiario = document.getElementById('cuad-diario');
+                if (elDiario) elDiario.value = obj.diario || '';
+            } catch (e) {}
         }
 
         function cerrarDropdownCustom() {
             const panel = document.getElementById('dd-custom-panel');
             if (panel) panel.classList.add('hidden');
-            ddInputActivo = null;
-            ddGrupoActivo = null;
         }
 
-        function editarOpcionGrupoCuadrante(grupo, actual) {
-            cerrarDropdownCustom();
-            abrirModalEditar('Editar opción del desplegable', actual, (nuevo) => {
-                if (!nuevo || nuevo === actual) return;
-                if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
-                if (etiquetasCuadrante[grupo].includes(nuevo)) {
-                    mostrarToast(`"${nuevo}" ya existe en la lista`);
-                    return;
-                }
-                etiquetasCuadrante[grupo] = etiquetasCuadrante[grupo].map(v => v === actual ? nuevo : v);
-
-                cuadrantes = cuadrantes.map(c => {
-                    if (!c.puestos) return c;
-                    const puestos = { ...c.puestos };
-                    CONFIG_CUADRANTE.filter(i => i.grupo === grupo).forEach(i => {
-                        if (!puestos[i.id]) return;
-                        puestos[i.id] = normalizarListaCuad(puestos[i.id]).map(v => v === actual ? nuevo : v).join(', ');
-                    });
-                    return { ...c, puestos };
-                });
-
-                if (['parque', 'inspector', 'subinspector'].includes(grupo)) {
-                    cuadMultiSeleccionados[grupo] = (cuadMultiSeleccionados[grupo] || []).map(v => v === actual ? nuevo : v);
-                    renderizarChipsCuadranteMulti(grupo);
-                }
-
-                guardarEnStorage();
-                actualizarDatalistsCuadrante();
-                renderizarListaCuadrantes();
-                mostrarToast(`"${actual}" renombrado a "${nuevo}"`);
-            });
-        }
-
-        function eliminarOpcionGrupoCuadrante(grupo, nombre) {
-            cerrarDropdownCustom();
-            abrirModal('Eliminar opción', `¿Eliminar "${nombre}" del desplegable?`, () => {
-                if (!Array.isArray(etiquetasCuadrante[grupo])) return;
-                etiquetasCuadrante[grupo] = etiquetasCuadrante[grupo].filter(v => v !== nombre);
-                guardarEnStorage();
-                actualizarDatalistsCuadrante();
-                mostrarToast(`"${nombre}" eliminado del desplegable`);
-            });
-        }
-
-        document.addEventListener('click', (e) => {
-            const panel = document.getElementById('dd-custom-panel');
-            if (!panel || panel.classList.contains('hidden')) return;
-            if (panel.contains(e.target) || (ddInputActivo && ddInputActivo.contains(e.target))) return;
-            cerrarDropdownCustom();
-        });
-        window.addEventListener('resize', cerrarDropdownCustom);
-
-        function guardarFechaCuadrante(fecha) {
-            if (fecha) localStorage.setItem(STORAGE_CUADRANTE_FECHA, fecha);
-        }
-
-        function guardarCampoCuadrante(campo, valor) {
-            try {
-                const actual = JSON.parse(localStorage.getItem(STORAGE_CUADRANTE_CAMPOS) || '{}') || {};
-                actual[campo] = valor;
-                localStorage.setItem(STORAGE_CUADRANTE_CAMPOS, JSON.stringify(actual));
-            } catch (e) {}
-        }
-
-        function actualizarDatalistsCuadrante() {
-            const grupos = ['parque', 'inspector', 'subinspector', 'jd', 'resto'];
-            grupos.forEach(grupo => {
-                const dl = document.getElementById(`dl-cuad-${grupo}`);
-                if (!dl) return;
-                const opciones = [...(etiquetasCuadrante[grupo] || [])]
-                    .sort((a, b) => a.localeCompare(b, 'es'));
-                dl.innerHTML = opciones.map(v => `<option value="${escaparHTML(v)}"></option>`).join('');
-            });
-        }
-
-        function cargarCuadranteCampos() {
-            const fechaGuardada = localStorage.getItem(STORAGE_CUADRANTE_FECHA);
-            const elFecha = document.getElementById('cuadrante-fecha');
-            if (elFecha && fechaGuardada && !elFecha.value) elFecha.value = fechaGuardada;
-
-            let campos = {};
-            try { campos = JSON.parse(localStorage.getItem(STORAGE_CUADRANTE_CAMPOS) || '{}') || {}; } catch (e) { campos = {}; }
-
-            CONFIG_CUADRANTE.forEach(item => {
-                const el = document.getElementById('cuad-' + item.id);
-                if (item.multi) {
-                    cuadMultiSeleccionados[item.id] = normalizarListaCuad(campos[item.id]);
-                    if (el) el.value = '';
-                    renderizarChipsCuadranteMulti(item.id);
-                } else if (el && campos[item.id] !== undefined) {
-                    el.value = campos[item.id];
-                }
-            });
-
-            const elDiario = document.getElementById('cuad-diario');
-            if (elDiario && campos.diario !== undefined) elDiario.value = campos.diario;
-            actualizarDatalistsCuadrante();
-        }
-
-        function agregarEtiquetaCuadrante(idCampo, grupo, silencioso = false) {
-            const el = document.getElementById('cuad-' + idCampo);
-            if (!el) return;
-            const val = el.value.trim();
-            if (!val) return;
-
-            if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
-            if (!etiquetasCuadrante[grupo].includes(val)) {
-                etiquetasCuadrante[grupo].push(val);
-                localStorage.setItem(STORAGE_CUADRANTE_ETIQUETAS, JSON.stringify(etiquetasCuadrante));
-                actualizarDatalistsCuadrante();
-            }
-
-            const itemCfg = CONFIG_CUADRANTE.find(i => i.id === idCampo);
-            if (itemCfg && itemCfg.multi) {
-                if (!Array.isArray(cuadMultiSeleccionados[idCampo])) cuadMultiSeleccionados[idCampo] = [];
-                if (!cuadMultiSeleccionados[idCampo].includes(val)) {
-                    cuadMultiSeleccionados[idCampo].push(val);
-                }
-                el.value = '';
-                guardarCampoCuadrante(idCampo, cuadMultiSeleccionados[idCampo].join(', '));
-                renderizarChipsCuadranteMulti(idCampo);
-                if (!silencioso) mostrarToast(`${itemCfg.label}: "${val}" añadido`);
-            } else {
-                guardarCampoCuadrante(idCampo, val);
-                if (!silencioso) mostrarToast(`"${val}" guardado en ${itemCfg ? itemCfg.label : idCampo}`);
-            }
+        function vincularDropdownsPersonalizados() {
+            // Stub seguro para mantener compatibilidad con los selectores de herramientas
+            return;
         }
 
         function guardarCuadrante() {
@@ -1776,6 +1515,7 @@
                 mostrarToast('Cuadrante guardado');
             }
             guardarEnStorage();
+            if (autodescargaJSON) exportarJSON();
             actualizarDatalistsCuadrante();
             cancelarEdicionCuadrante();
             renderizarListaCuadrantes();
@@ -2339,7 +2079,10 @@
                 practicas.push(obj);
                 mostrarToast('Práctica guardada');
             }
-            guardarEnStorage(); cancelarEdicionPractica(); renderizarListaPracticas();
+            guardarEnStorage();
+            if (autodescargaJSON) exportarJSON();
+            cancelarEdicionPractica();
+            renderizarListaPracticas();
         }
 
         function editarPractica(id) {
@@ -2624,7 +2367,10 @@
                 menus.push(obj);
                 mostrarToast('Peña guardada');
             }
-            guardarEnStorage(); cancelarEdicionMenu(); renderizarListaMenus();
+            guardarEnStorage();
+            if (autodescargaJSON) exportarJSON();
+            cancelarEdicionMenu();
+            renderizarListaMenus();
         }
         function editarMenu(id) {
             const m = menus.find(x => x.id === id); if (!m) return;
@@ -3057,9 +2803,190 @@
         }
 
         function exportarJSON() {
-            const resp = { version: 5, exportadoEl: new Date().toISOString(), etiquetas, tecnicas, vehiculos, parques, inspectores, subinspectores, salida1Roles, tiposPractica, salidas, practicas, menus, etiquetasAlmuerzo, etiquetasCena, etiquetasCuadrante, cuadrantes };
+            const resp = construirObjetoCopiaJSON();
             descargarArchivo(JSON.stringify(resp, null, 2), `copia_guardiapps_${fechaHoyISO()}.json`, 'application/json');
             mostrarToast('Copia JSON descargada');
+        }
+
+        function construirObjetoCopiaJSON() {
+            return {
+                version: 1,
+                exportadoEn: new Date().toISOString(),
+                salidas,
+                etiquetas,
+                tecnicas,
+                vehiculos,
+                herramientas,
+                parques,
+                inspectores,
+                subinspectores,
+                salida1Roles,
+                practicas,
+                tiposPractica,
+                menus,
+                etiquetasAlmuerzo,
+                etiquetasCena,
+                etiquetasCuadrante,
+                cuadrantes
+            };
+        }
+
+        function descargarArchivo(contenido, nombreArchivo, tipoMime) {
+            const blob = new Blob([contenido], { type: tipoMime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = nombreArchivo;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function guardarPreferenciaAutodescarga() {
+            const chk = document.getElementById('chk-autodescarga-json');
+            autodescargaJSON = !!(chk && chk.checked);
+            try { localStorage.setItem(STORAGE_AUTODESCARGA, JSON.stringify(autodescargaJSON)); } catch (e) {}
+            mostrarToast(autodescargaJSON ? 'Autodescarga JSON activada' : 'Autodescarga JSON desactivada');
+        }
+
+        const DB_HANDLES_NAME = 'guardiapps_fs_handles_v1';
+        const DB_HANDLES_STORE = 'handles';
+        const HANDLE_JSON_KEY = 'archivo_json_vinculado';
+
+        function abrirDBHandles() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('IndexedDB no disponible'));
+                const req = indexedDB.open(DB_HANDLES_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(DB_HANDLES_STORE)) {
+                        db.createObjectStore(DB_HANDLES_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function guardarHandleEnDB(handle) {
+            const db = await abrirDBHandles();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(DB_HANDLES_STORE, 'readwrite');
+                tx.objectStore(DB_HANDLES_STORE).put(handle, HANDLE_JSON_KEY);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function leerHandleDeDB() {
+            const db = await abrirDBHandles();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(DB_HANDLES_STORE, 'readonly');
+                const req = tx.objectStore(DB_HANDLES_STORE).get(HANDLE_JSON_KEY);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function borrarHandleDeDB() {
+            const db = await abrirDBHandles();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(DB_HANDLES_STORE, 'readwrite');
+                tx.objectStore(DB_HANDLES_STORE).delete(HANDLE_JSON_KEY);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        function actualizarEstadoArchivoVinculado(nombre, mensajeExtra = '') {
+            const el = document.getElementById('estado-archivo-vinculado');
+            const btnDesv = document.getElementById('btn-desvincular-json');
+            if (!el) return;
+            if (nombre) {
+                el.textContent = `Vinculado a «${nombre}».${mensajeExtra ? ' ' + mensajeExtra : ' Se sobrescribirá automáticamente al guardar cambios.'}`;
+                if (btnDesv) btnDesv.classList.remove('hidden');
+            } else {
+                el.textContent = 'Ningún archivo vinculado. Pulsa «Vincular archivo» para elegir la ruta donde se sobrescribirá siempre.';
+                if (btnDesv) btnDesv.classList.add('hidden');
+            }
+        }
+
+        async function restaurarHandleJSON() {
+            try {
+                if (!window.showSaveFilePicker || !window.indexedDB) return;
+                const handle = await leerHandleDeDB();
+                if (!handle) {
+                    actualizarEstadoArchivoVinculado('');
+                    return;
+                }
+                fileHandleJSON = handle;
+                actualizarEstadoArchivoVinculado(handle.name);
+            } catch (err) {
+                console.warn('No se pudo restaurar el archivo JSON vinculado:', err);
+            }
+        }
+
+        async function vincularArchivoJSON() {
+            if (!window.showSaveFilePicker) {
+                mostrarToast('Tu navegador no admite vincular rutas locales (usa Chrome o Edge en PC).');
+                return;
+            }
+            if (window.self !== window.top) {
+                mostrarToast('No disponible en la vista previa: abre el archivo .html en una pestaña nueva o usa «Exportar JSON».');
+                return;
+            }
+            try {
+                const handle = await window.showSaveFilePicker({
+                    suggestedName: 'guardiapps_datos.json',
+                    types: [{
+                        description: 'Archivo JSON',
+                        accept: { 'application/json': ['.json'] }
+                    }]
+                });
+                fileHandleJSON = handle;
+                await guardarHandleEnDB(handle);
+                actualizarEstadoArchivoVinculado(handle.name);
+                await escribirArchivoJSONVinculado();
+                mostrarToast(`Archivo «${handle.name}» vinculado`);
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                if (err && err.name === 'SecurityError') {
+                    mostrarToast('El navegador bloqueó el selector de archivos en este entorno. Usa «Exportar JSON».');
+                    return;
+                }
+                console.error('Error al vincular archivo JSON:', err);
+                mostrarToast('No se pudo vincular el archivo JSON');
+            }
+        }
+
+        async function desvincularArchivoJSON() {
+            try {
+                fileHandleJSON = null;
+                await borrarHandleDeDB();
+                actualizarEstadoArchivoVinculado('');
+                mostrarToast('Archivo JSON desvinculado');
+            } catch (err) {
+                console.error('Error al desvincular archivo JSON:', err);
+            }
+        }
+
+        async function escribirArchivoJSONVinculado() {
+            if (!fileHandleJSON) return;
+            try {
+                if (typeof fileHandleJSON.queryPermission === 'function') {
+                    let permiso = await fileHandleJSON.queryPermission({ mode: 'readwrite' });
+                    if (permiso !== 'granted' && typeof fileHandleJSON.requestPermission === 'function') {
+                        permiso = await fileHandleJSON.requestPermission({ mode: 'readwrite' });
+                    }
+                    if (permiso !== 'granted') return;
+                }
+                const writable = await fileHandleJSON.createWritable();
+                await writable.write(JSON.stringify(construirObjetoCopiaJSON(), null, 2));
+                await writable.close();
+            } catch (err) {
+                console.warn('No se pudo sobrescribir el archivo JSON vinculado:', err);
+            }
         }
 
         function importarJSON(event) {
@@ -3068,23 +2995,32 @@
             r.onload = (e) => {
                 try {
                     const d = JSON.parse(e.target.result);
-                    if (!Array.isArray(d.salidas)) throw new Error();
-                    abrirModal('Importar copia', `Se encontraron ${d.salidas.length} salidas. ¿Reemplazar datos actuales?`, () => {
-                        salidas = d.salidas;
+                    if (!d || typeof d !== 'object') throw new Error();
+                    abrirModal('Importar JSON', 'Se reemplazarán tus datos actuales por los del archivo seleccionado. ¿Continuar?', () => {
+                        if (Array.isArray(d.salidas)) salidas = d.salidas;
                         if (Array.isArray(d.etiquetas) && d.etiquetas.length) etiquetas = d.etiquetas;
                         if (Array.isArray(d.tecnicas)) tecnicas = d.tecnicas;
                         if (Array.isArray(d.vehiculos)) vehiculos = d.vehiculos;
+                        if (Array.isArray(d.herramientas)) herramientas = d.herramientas;
                         if (Array.isArray(d.parques)) parques = d.parques;
                         if (Array.isArray(d.inspectores)) inspectores = d.inspectores;
                         if (Array.isArray(d.subinspectores)) subinspectores = d.subinspectores;
-                        if (d.salida1Roles) Object.keys(SALIDA1_LABELS).forEach(k => { salida1Roles[k] = Array.isArray(d.salida1Roles[k]) ? d.salida1Roles[k] : []; });
                         if (Array.isArray(d.practicas)) practicas = d.practicas;
                         if (Array.isArray(d.tiposPractica)) tiposPractica = d.tiposPractica;
                         if (Array.isArray(d.menus)) menus = d.menus;
                         if (Array.isArray(d.etiquetasAlmuerzo)) etiquetasAlmuerzo = d.etiquetasAlmuerzo;
                         if (Array.isArray(d.etiquetasCena)) etiquetasCena = d.etiquetasCena;
-                        if (d.etiquetasCuadrante) etiquetasCuadrante = d.etiquetasCuadrante;
                         if (Array.isArray(d.cuadrantes)) cuadrantes = d.cuadrantes;
+                        if (d.salida1Roles && typeof d.salida1Roles === 'object') {
+                            Object.keys(SALIDA1_LABELS).forEach(k => {
+                                if (Array.isArray(d.salida1Roles[k])) salida1Roles[k] = d.salida1Roles[k];
+                            });
+                        }
+                        if (d.etiquetasCuadrante && typeof d.etiquetasCuadrante === 'object') {
+                            ['parque', 'inspector', 'subinspector', 'jd', 'resto'].forEach(k => {
+                                if (Array.isArray(d.etiquetasCuadrante[k])) etiquetasCuadrante[k] = d.etiquetasCuadrante[k];
+                            });
+                        }
                         guardarEnStorage();
                         renderizarTodoFormulario();
                         actualizarSelectEtiquetasFiltro();
@@ -3093,8 +3029,11 @@
                         renderizarListaPracticas();
                         renderizarChipsMenu();
                         renderizarListaMenus();
-                        mostrarToast('Copia importada');
-                        cambiarPestana('historial');
+                        poblarDesplegablesInforme();
+                        renderizarVistaPreviaInforme();
+                        renderizarHistorial();
+                        renderizarEstadisticas();
+                        mostrarToast('Copia JSON importada');
                     });
                 } catch {
                     mostrarToast('JSON no válido');
@@ -3580,6 +3519,17 @@
             if (Number.isNaN(h) || Number.isNaN(m)) return false;
             const mins = h * 60 + m;
             return mins >= (22 * 60) || mins <= (8 * 60 + 20);
+        }
+        function establecerFechaHoraActual() {
+            const ahora = new Date();
+            const hoy = fechaHoyISO();
+            const horaActual = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+            ['fecha', 'practica-fecha', 'menu-fecha', 'cuadrante-fecha', 'informe-fecha'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && !el.value) el.value = hoy;
+            });
+            const elHora = document.getElementById('hora');
+            if (elHora && !elHora.value) elHora.value = horaActual;
         }
         function fechaHoyISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
         function formatearFechaES(f) { if (!f) return ''; const [y,m,d] = f.split('-'); return `${d}/${m}/${y}`; }
