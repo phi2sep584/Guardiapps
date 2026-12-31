@@ -1470,6 +1470,30 @@
             if (panel) panel.classList.add('hidden');
         }
 
+        function renderizarChipsHerramientas(origen = 'salida') {
+            const contId = origen === 'practica' ? 'contenedor-chips-practica-herramientas' : 'contenedor-chips-herramientas';
+            const cont = document.getElementById(contId);
+            if (!cont) return;
+            const setSel = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
+            const lista = Array.from(setSel);
+            cont.innerHTML = lista.map(h => `
+                <span class="inline-flex items-center gap-1.5 bg-slate-800 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
+                    <span>${escaparHTML(h)}</span>
+                    <button type="button" onclick="seleccionarHerramientaDesplegable('${origen}', '${escaparHTML(h).replace(/'/g, "\\'")}')" class="hover:text-red-300 font-bold leading-none">&times;</button>
+                </span>`).join('');
+        }
+
+        function seleccionarHerramientaDesplegable(origen, nombre) {
+            if (!nombre) return;
+            const setSel = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
+            if (setSel.has(nombre)) {
+                setSel.delete(nombre);
+            } else {
+                setSel.add(nombre);
+            }
+            renderizarChipsHerramientas(origen);
+        }
+
         function vincularDropdownsPersonalizados() {
             const inputs = document.querySelectorAll('input[data-custom-herramienta]');
             const panel = document.getElementById('dd-custom-panel');
