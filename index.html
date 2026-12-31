@@ -1263,6 +1263,15 @@
         let fileHandleJSON = null;
 
         function renderizarTodoFormulario() {
+            if (typeof renderizarChipsEtiquetas === 'function') renderizarChipsEtiquetas();
+            if (typeof renderizarChipsTecnicas === 'function') renderizarChipsTecnicas();
+            if (typeof renderizarChipsVehiculos === 'function') renderizarChipsVehiculos();
+            if (typeof renderizarChipsHerramientas === 'function') {
+                renderizarChipsHerramientas('salida');
+                renderizarChipsHerramientas('practica');
+            }
+            if (typeof renderizarChipsTiposPractica === 'function') renderizarChipsTiposPractica();
+            if (typeof renderizarChipsPracticaTecnicas === 'function') renderizarChipsPracticaTecnicas();
             if (typeof vincularDropdownsPersonalizados === 'function') {
                 vincularDropdownsPersonalizados();
             }
@@ -1384,6 +1393,13 @@
             if (el) {
                 el.textContent = `${salidas.length} ${salidas.length === 1 ? 'salida' : 'salidas'}`;
             }
+        }
+
+        function actualizarVisibilidadTecnica() {
+            const sel = document.getElementById('requiere-tecnica');
+            const bloque = document.getElementById('bloque-cual-tecnica');
+            if (!sel || !bloque) return;
+            bloque.classList.toggle('hidden', sel.value !== 'Sí');
         }
 
         function normalizarListaCuad(val) {
@@ -1741,6 +1757,378 @@
                     cerrarDropdownCustom();
                 }, true);
             }
+        }
+
+        function crearChipInteractivo(nombre, seleccionado, claseSeleccionado, onToggle, onEditar, onEliminar) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `px-3 py-1.5 rounded-full text-xs font-semibold border transition select-none ${
+                seleccionado
+                    ? claseSeleccionado
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+            }`;
+            btn.textContent = nombre;
+
+            let pressTimer = null;
+            let pulsacionLargaActivada = false;
+
+            btn.addEventListener('touchstart', () => {
+                pulsacionLargaActivada = false;
+                pressTimer = setTimeout(() => {
+                    pulsacionLargaActivada = true;
+                    abrirModalOpcionesChip(nombre, onEditar, onEliminar);
+                }, 550);
+            }, { passive: true });
+            btn.addEventListener('touchend', () => clearTimeout(pressTimer));
+            btn.addEventListener('touchmove', () => clearTimeout(pressTimer));
+            btn.addEventListener('touchcancel', () => clearTimeout(pressTimer));
+
+            btn.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                abrirModalOpcionesChip(nombre, onEditar, onEliminar);
+            });
+
+            btn.addEventListener('click', (e) => {
+                if (pulsacionLargaActivada) {
+                    e.preventDefault();
+                    return;
+                }
+                onToggle(nombre);
+            });
+
+            return btn;
+        }
+
+        // --- Tipo de salida (Etiquetas) ---
+        function renderizarChipsEtiquetas() {
+            const cont = document.getElementById('contenedor-chips-form');
+            if (!cont) return;
+            cont.innerHTML = '';
+            const items = Array.from(new Set(etiquetas || []));
+            items.forEach(et => {
+                const chip = crearChipInteractivo(
+                    et,
+                    etiquetasSeleccionadas.has(et),
+                    'chip-selected',
+                    (nombre) => {
+                        if (etiquetasSeleccionadas.has(nombre)) etiquetasSeleccionadas.delete(nombre);
+                        else etiquetasSeleccionadas.add(nombre);
+                        const err = document.getElementById('etiquetas-error');
+                        if (err) err.classList.add('hidden');
+                        renderizarChipsEtiquetas();
+                    },
+                    editarEtiqueta,
+                    eliminarEtiqueta
+                );
+                cont.appendChild(chip);
+            });
+        }
+
+        function agregarEtiquetaRapida() {
+            const input = document.getElementById('nueva-etiqueta-rapida');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return mostrarToast('Escribe el nombre de la etiqueta');
+            const existente = etiquetas.find(e => e.toLowerCase() === val.toLowerCase());
+            const nombreFinal = existente || val;
+            if (!existente) {
+                etiquetas.push(nombreFinal);
+                guardarEnStorage();
+            }
+            etiquetasSeleccionadas.add(nombreFinal);
+            input.value = '';
+            renderizarChipsEtiquetas();
+            mostrarToast(existente ? `«${nombreFinal}» seleccionada` : `Etiqueta «${nombreFinal}» añadida`);
+        }
+
+        function editarEtiqueta(nombreAntiguo) {
+            abrirModalEditarChip('Editar tipo de salida', nombreAntiguo, (nuevoNombre) => {
+                if (nuevoNombre === nombreAntiguo) return;
+                etiquetas = Array.from(new Set(etiquetas.map(e => e === nombreAntiguo ? nuevoNombre : e)));
+                if (etiquetasSeleccionadas.has(nombreAntiguo)) {
+                    etiquetasSeleccionadas.delete(nombreAntiguo);
+                    etiquetasSeleccionadas.add(nuevoNombre);
+                }
+                salidas.forEach(s => {
+                    if (Array.isArray(s.etiquetas) && s.etiquetas.includes(nombreAntiguo)) {
+                        s.etiquetas = Array.from(new Set(s.etiquetas.map(e => e === nombreAntiguo ? nuevoNombre : e)));
+                    }
+                });
+                guardarEnStorage();
+                renderizarChipsEtiquetas();
+                mostrarToast(`Etiqueta renombrada a «${nuevoNombre}»`);
+            });
+        }
+
+        function eliminarEtiqueta(nombre) {
+            abrirModal('Eliminar etiqueta', `¿Eliminar «${nombre}» de la lista de tipos de salida?`, () => {
+                etiquetas = etiquetas.filter(e => e !== nombre);
+                etiquetasSeleccionadas.delete(nombre);
+                guardarEnStorage();
+                renderizarChipsEtiquetas();
+                mostrarToast(`Etiqueta «${nombre}» eliminada`);
+            });
+        }
+
+        // --- Técnicas (Salidas y Prácticas) ---
+        function renderizarChipsTecnicas() {
+            const cont = document.getElementById('contenedor-chips-tecnicas');
+            if (!cont) return;
+            cont.innerHTML = '';
+            const items = Array.from(new Set(tecnicas || []));
+            items.forEach(tec => {
+                const chip = crearChipInteractivo(
+                    tec,
+                    tecnicasSeleccionadas.has(tec),
+                    'chip-tecnica-selected',
+                    (nombre) => {
+                        if (tecnicasSeleccionadas.has(nombre)) tecnicasSeleccionadas.delete(nombre);
+                        else tecnicasSeleccionadas.add(nombre);
+                        renderizarChipsTecnicas();
+                    },
+                    editarTecnica,
+                    eliminarTecnica
+                );
+                cont.appendChild(chip);
+            });
+        }
+
+        function renderizarChipsPracticaTecnicas() {
+            const cont = document.getElementById('contenedor-chips-practica-tecnicas');
+            if (!cont) return;
+            cont.innerHTML = '';
+            const items = Array.from(new Set(tecnicas || []));
+            items.forEach(tec => {
+                const chip = crearChipInteractivo(
+                    tec,
+                    practicaTecnicasSeleccionadas.has(tec),
+                    'chip-tecnica-selected',
+                    (nombre) => {
+                        if (practicaTecnicasSeleccionadas.has(nombre)) practicaTecnicasSeleccionadas.delete(nombre);
+                        else practicaTecnicasSeleccionadas.add(nombre);
+                        renderizarChipsPracticaTecnicas();
+                    },
+                    editarTecnica,
+                    eliminarTecnica
+                );
+                cont.appendChild(chip);
+            });
+        }
+
+        function agregarTecnicaRapida() {
+            const input = document.getElementById('nueva-tecnica-rapida');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return mostrarToast('Escribe el nombre de la técnica');
+            const existente = tecnicas.find(t => t.toLowerCase() === val.toLowerCase());
+            const nombreFinal = existente || val;
+            if (!existente) {
+                tecnicas.push(nombreFinal);
+                guardarEnStorage();
+            }
+            tecnicasSeleccionadas.add(nombreFinal);
+            input.value = '';
+            renderizarChipsTecnicas();
+            renderizarChipsPracticaTecnicas();
+            mostrarToast(existente ? `«${nombreFinal}» seleccionada` : `Técnica «${nombreFinal}» añadida`);
+        }
+
+        function agregarPracticaTecnicaRapida() {
+            const input = document.getElementById('nueva-practica-tecnica-rapida');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return mostrarToast('Escribe el nombre de la técnica');
+            const existente = tecnicas.find(t => t.toLowerCase() === val.toLowerCase());
+            const nombreFinal = existente || val;
+            if (!existente) {
+                tecnicas.push(nombreFinal);
+                guardarEnStorage();
+            }
+            practicaTecnicasSeleccionadas.add(nombreFinal);
+            input.value = '';
+            renderizarChipsTecnicas();
+            renderizarChipsPracticaTecnicas();
+            mostrarToast(existente ? `«${nombreFinal}» seleccionada` : `Técnica «${nombreFinal}» añadida`);
+        }
+
+        function editarTecnica(nombreAntiguo) {
+            abrirModalEditarChip('Editar técnica', nombreAntiguo, (nuevoNombre) => {
+                if (nuevoNombre === nombreAntiguo) return;
+                tecnicas = Array.from(new Set(tecnicas.map(t => t === nombreAntiguo ? nuevoNombre : t)));
+                if (tecnicasSeleccionadas.has(nombreAntiguo)) {
+                    tecnicasSeleccionadas.delete(nombreAntiguo);
+                    tecnicasSeleccionadas.add(nuevoNombre);
+                }
+                if (practicaTecnicasSeleccionadas.has(nombreAntiguo)) {
+                    practicaTecnicasSeleccionadas.delete(nombreAntiguo);
+                    practicaTecnicasSeleccionadas.add(nuevoNombre);
+                }
+                salidas.forEach(s => {
+                    if (Array.isArray(s.tecnicas) && s.tecnicas.includes(nombreAntiguo)) {
+                        s.tecnicas = Array.from(new Set(s.tecnicas.map(t => t === nombreAntiguo ? nuevoNombre : t)));
+                    }
+                });
+                practicas.forEach(p => {
+                    if (Array.isArray(p.tecnicas) && p.tecnicas.includes(nombreAntiguo)) {
+                        p.tecnicas = Array.from(new Set(p.tecnicas.map(t => t === nombreAntiguo ? nuevoNombre : t)));
+                    }
+                });
+                guardarEnStorage();
+                renderizarChipsTecnicas();
+                renderizarChipsPracticaTecnicas();
+                mostrarToast(`Técnica renombrada a «${nuevoNombre}»`);
+            });
+        }
+
+        function eliminarTecnica(nombre) {
+            abrirModal('Eliminar técnica', `¿Eliminar «${nombre}» de la lista de técnicas?`, () => {
+                tecnicas = tecnicas.filter(t => t !== nombre);
+                tecnicasSeleccionadas.delete(nombre);
+                practicaTecnicasSeleccionadas.delete(nombre);
+                guardarEnStorage();
+                renderizarChipsTecnicas();
+                renderizarChipsPracticaTecnicas();
+                mostrarToast(`Técnica «${nombre}» eliminada`);
+            });
+        }
+
+        // --- Vehículos ---
+        function renderizarChipsVehiculos() {
+            const cont = document.getElementById('contenedor-chips-vehiculos');
+            if (!cont) return;
+            cont.innerHTML = '';
+            const items = Array.from(new Set(vehiculos || []));
+            items.forEach(v => {
+                const chip = crearChipInteractivo(
+                    v,
+                    vehiculosSeleccionados.has(v),
+                    'chip-vehiculo-selected',
+                    (nombre) => {
+                        if (vehiculosSeleccionados.has(nombre)) vehiculosSeleccionados.delete(nombre);
+                        else vehiculosSeleccionados.add(nombre);
+                        renderizarChipsVehiculos();
+                    },
+                    editarVehiculo,
+                    eliminarVehiculo
+                );
+                cont.appendChild(chip);
+            });
+        }
+
+        function agregarVehiculoRapido() {
+            const input = document.getElementById('nuevo-vehiculo-rapido');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return mostrarToast('Escribe el nombre del vehículo');
+            const existente = vehiculos.find(v => v.toLowerCase() === val.toLowerCase());
+            const nombreFinal = existente || val;
+            if (!existente) {
+                vehiculos.push(nombreFinal);
+                guardarEnStorage();
+            }
+            vehiculosSeleccionados.add(nombreFinal);
+            input.value = '';
+            renderizarChipsVehiculos();
+            mostrarToast(existente ? `«${nombreFinal}» seleccionado` : `Vehículo «${nombreFinal}» añadido`);
+        }
+
+        function editarVehiculo(nombreAntiguo) {
+            abrirModalEditarChip('Editar vehículo', nombreAntiguo, (nuevoNombre) => {
+                if (nuevoNombre === nombreAntiguo) return;
+                vehiculos = Array.from(new Set(vehiculos.map(v => v === nombreAntiguo ? nuevoNombre : v)));
+                if (vehiculosSeleccionados.has(nombreAntiguo)) {
+                    vehiculosSeleccionados.delete(nombreAntiguo);
+                    vehiculosSeleccionados.add(nuevoNombre);
+                }
+                salidas.forEach(s => {
+                    if (Array.isArray(s.vehiculos) && s.vehiculos.includes(nombreAntiguo)) {
+                        s.vehiculos = Array.from(new Set(s.vehiculos.map(v => v === nombreAntiguo ? nuevoNombre : v)));
+                    }
+                });
+                guardarEnStorage();
+                renderizarChipsVehiculos();
+                mostrarToast(`Vehículo renombrado a «${nuevoNombre}»`);
+            });
+        }
+
+        function eliminarVehiculo(nombre) {
+            abrirModal('Eliminar vehículo', `¿Eliminar «${nombre}» de la lista de vehículos?`, () => {
+                vehiculos = vehiculos.filter(v => v !== nombre);
+                vehiculosSeleccionados.delete(nombre);
+                guardarEnStorage();
+                renderizarChipsVehiculos();
+                mostrarToast(`Vehículo «${nombre}» eliminado`);
+            });
+        }
+
+        // --- Tipos de práctica ---
+        function renderizarChipsTiposPractica() {
+            const cont = document.getElementById('contenedor-chips-tipos-practica');
+            if (!cont) return;
+            cont.innerHTML = '';
+            const items = Array.from(new Set(tiposPractica || []));
+            items.forEach(tp => {
+                const chip = crearChipInteractivo(
+                    tp,
+                    practicaTiposSeleccionados.has(tp),
+                    'chip-selected',
+                    (nombre) => {
+                        if (practicaTiposSeleccionados.has(nombre)) practicaTiposSeleccionados.delete(nombre);
+                        else practicaTiposSeleccionados.add(nombre);
+                        renderizarChipsTiposPractica();
+                    },
+                    editarTipoPractica,
+                    eliminarTipoPractica
+                );
+                cont.appendChild(chip);
+            });
+        }
+
+        function agregarTipoPracticaRapido() {
+            const input = document.getElementById('nuevo-tipo-practica-rapido');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return mostrarToast('Escribe el tipo de práctica');
+            const existente = tiposPractica.find(t => t.toLowerCase() === val.toLowerCase());
+            const nombreFinal = existente || val;
+            if (!existente) {
+                tiposPractica.push(nombreFinal);
+                guardarEnStorage();
+            }
+            practicaTiposSeleccionados.add(nombreFinal);
+            input.value = '';
+            renderizarChipsTiposPractica();
+            mostrarToast(existente ? `«${nombreFinal}» seleccionado` : `Tipo «${nombreFinal}» añadido`);
+        }
+
+        function editarTipoPractica(nombreAntiguo) {
+            abrirModalEditarChip('Editar tipo de práctica', nombreAntiguo, (nuevoNombre) => {
+                if (nuevoNombre === nombreAntiguo) return;
+                tiposPractica = Array.from(new Set(tiposPractica.map(t => t === nombreAntiguo ? nuevoNombre : t)));
+                if (practicaTiposSeleccionados.has(nombreAntiguo)) {
+                    practicaTiposSeleccionados.delete(nombreAntiguo);
+                    practicaTiposSeleccionados.add(nuevoNombre);
+                }
+                practicas.forEach(p => {
+                    if (Array.isArray(p.tipos) && p.tipos.includes(nombreAntiguo)) {
+                        p.tipos = Array.from(new Set(p.tipos.map(t => t === nombreAntiguo ? nuevoNombre : t)));
+                    }
+                });
+                guardarEnStorage();
+                renderizarChipsTiposPractica();
+                mostrarToast(`Tipo renombrado a «${nuevoNombre}»`);
+            });
+        }
+
+        function eliminarTipoPractica(nombre) {
+            abrirModal('Eliminar tipo de práctica', `¿Eliminar «${nombre}» de la lista de tipos de práctica?`, () => {
+                tiposPractica = tiposPractica.filter(t => t !== nombre);
+                practicaTiposSeleccionados.delete(nombre);
+                guardarEnStorage();
+                renderizarChipsTiposPractica();
+                mostrarToast(`Tipo «${nombre}» eliminado`);
+            });
         }
 
         function actualizarStatCoincidenteCuadrante() {
