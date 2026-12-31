@@ -51,6 +51,14 @@
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+        .pdf-no-break {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        .pdf-page-break {
+            break-before: page;
+            page-break-before: always;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -3312,19 +3320,19 @@
                 return b.localeCompare(a);
             });
 
-            const bloquesPorDia = fechasOrdenadas.map(f => {
+            const bloquesPorDia = fechasOrdenadas.map((f, idxDia) => {
                 const g = mapaFechas.get(f);
                 const tituloFecha = f === 'sin-fecha' ? 'Sin fecha' : formatearFechaES(f);
 
                 const bloqueCuadrante = g.cuadrantes.length ? `
                     <div class="space-y-2">
-                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-1">📋 Cuadrante (${g.cuadrantes.length})</h4>
+                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-slate-800 border-b border-slate-200 pb-1 pdf-no-break">📋 Cuadrante (${g.cuadrantes.length})</h4>
                         ${g.cuadrantes.map(c => {
                             const celdas = CONFIG_CUADRANTE
                                 .filter(item => c.puestos && c.puestos[item.id])
                                 .map(item => `<div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"><span class="font-bold text-slate-600">${item.label}:</span> <span class="text-slate-900">${escaparHTML(c.puestos[item.id])}</span></div>`)
                                 .join('');
-                            return `<div class="bg-slate-50/60 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                            return `<div class="pdf-no-break bg-slate-50/60 border border-slate-200 rounded-xl p-3 space-y-1.5" style="break-inside:avoid;page-break-inside:avoid;">
                                 <div class="flex flex-wrap justify-between items-center gap-2">
                                     <span class="text-[11px] font-bold text-slate-500">Registro de cuadrante</span>
                                     <div class="flex items-center gap-1.5" data-pdf-hide="true">
@@ -3340,7 +3348,7 @@
 
                 const bloqueSalidas = g.salidas.length ? `
                     <div class="space-y-2">
-                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-red-700 border-b border-red-200 pb-1">🚒 Salidas (${g.salidas.length})</h4>
+                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-red-700 border-b border-red-200 pb-1 pdf-no-break">🚒 Salidas (${g.salidas.length})</h4>
                         ${g.salidas.map(s => {
                             const mandos = [];
                             if ((s.inspectores || []).length) mandos.push(`Inspector: ${s.inspectores.join(', ')}`);
@@ -3352,7 +3360,7 @@
                                 return partes.length ? `S${n}: ${partes.join(' · ')}` : '';
                             }).filter(Boolean);
                             return `
-                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
+                            <div class="pdf-no-break bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs" style="break-inside:avoid;page-break-inside:avoid;">
                                 <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-slate-900">
                                     <span>${escaparHTML(s.hora || '—')} · ${escaparHTML(s.zona || 'Sin zona')}</span>
                                     <div class="flex items-center gap-2">
@@ -3374,9 +3382,9 @@
 
                 const bloquePracticas = g.practicas.length ? `
                     <div class="space-y-2">
-                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-emerald-700 border-b border-emerald-200 pb-1">✅ Prácticas (${g.practicas.length})</h4>
+                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-emerald-700 border-b border-emerald-200 pb-1 pdf-no-break">✅ Prácticas (${g.practicas.length})</h4>
                         ${g.practicas.map(p => `
-                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
+                            <div class="pdf-no-break bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs" style="break-inside:avoid;page-break-inside:avoid;">
                                 <div class="flex flex-wrap justify-between items-center gap-2">
                                     <span class="font-bold text-slate-900">${escaparHTML(p.guardia || 'Práctica')}</span>
                                     <div class="flex items-center gap-1.5" data-pdf-hide="true">
@@ -3393,9 +3401,9 @@
 
                 const bloquePena = g.penas.length ? `
                     <div class="space-y-2">
-                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-amber-700 border-b border-amber-200 pb-1">🍽️ Peña (${g.penas.length})</h4>
+                        <h4 class="text-xs font-extrabold uppercase tracking-wide text-amber-700 border-b border-amber-200 pb-1 pdf-no-break">🍽️ Peña (${g.penas.length})</h4>
                         ${g.penas.map(m => `
-                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
+                            <div class="pdf-no-break bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs" style="break-inside:avoid;page-break-inside:avoid;">
                                 <div class="flex flex-wrap justify-between items-center gap-2 font-bold text-slate-900">
                                     <span>${escaparHTML(m.guardia || 'Peña')}</span>
                                     <div class="flex items-center gap-2">
@@ -3411,8 +3419,8 @@
                     </div>` : '';
 
                 return `
-                <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-slate-800">
+                <section class="${idxDia > 0 ? 'pdf-page-break' : ''} bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2 border-slate-800 pdf-no-break">
                         <h3 class="text-sm sm:text-base font-extrabold text-slate-900">📅 ${escaparHTML(tituloFecha)}</h3>
                         <span class="text-[11px] font-semibold text-slate-500">${g.salidas.length} salidas · ${g.practicas.length} prácticas · ${g.penas.length} peñas · ${g.cuadrantes.length} cuadrantes</span>
                     </div>
@@ -3475,7 +3483,8 @@
                 filename: `informe_guardiapps_${sufijo}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: { scale: 2 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'], before: '.pdf-page-break', avoid: '.pdf-no-break' }
             }).from(cont).save().then(() => mostrarToast('Informe PDF descargado'));
         }
 
