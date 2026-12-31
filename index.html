@@ -1077,15 +1077,15 @@
                     <div>
                         <p class="text-sm font-bold text-slate-800">Autodescarga JSON</p>
                         <p class="text-xs text-slate-500">Descarga automáticamente una copia JSON cada vez que guardas una salida.</p>
-                    </div>
-                    <input type="checkbox" id="chk-autodescarga-json" onchange="guardarPreferenciaAutodescarga()" class="w-5 h-5 accent-red-600 rounded">
-                </label>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <button type="button" onclick="exportarJSON()" class="px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Exportar JSON</button>
                     <label class="px-4 py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold text-center cursor-pointer transition">
                         Importar JSON
                         <input type="file" accept=".json" onchange="importarJSON(event)" class="hidden">
+                    </label>
+                    <label class="px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold text-center cursor-pointer transition">
+                        Fusionar JSON
+                        <input type="file" accept=".json" onchange="fusionarJSON(event)" class="hidden">
                     </label>
                     <button type="button" onclick="exportarCSV()" class="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Exportar CSV</button>
                     <button type="button" onclick="exportarPDF()" class="px-4 py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">Exportar PDF</button>
@@ -1753,11 +1753,12 @@
                     }
                 }
             });
-            if (!alguno) {
+            const diarioVal = (document.getElementById('cuad-diario')?.value || '').trim();
+            if (!alguno && !diarioVal) {
                 mostrarToast('Rellena al menos un puesto antes de guardar');
                 return;
             }
-            const obj = { id: editCuadranteId || ('cuad-' + Date.now()), fecha, puestos };
+            const obj = { id: editCuadranteId || ('cuad-' + Date.now()), fecha, puestos, diario: diarioVal };
             if (editCuadranteId) {
                 const idx = cuadrantes.findIndex(c => c.id === editCuadranteId);
                 if (idx !== -1) cuadrantes[idx] = obj;
@@ -1776,6 +1777,7 @@
             const c = cuadrantes.find(x => x.id === id);
             if (!c) return;
             editCuadranteId = c.id;
+            cambiarPestana('cuadrante');
             const elF = document.getElementById('cuadrante-fecha');
             if (elF && c.fecha) elF.value = c.fecha;
             CONFIG_CUADRANTE.forEach(item => {
@@ -1788,11 +1790,12 @@
                     el.value = (c.puestos && c.puestos[item.id]) || '';
                 }
             });
+            const elDiario = document.getElementById('cuad-diario');
+            if (elDiario) elDiario.value = c.diario || '';
             const txtBtn = document.getElementById('btn-guardar-cuadrante-texto');
             if (txtBtn) txtBtn.textContent = 'Actualizar cuadrante';
             const btnCancel = document.getElementById('btn-cancelar-cuadrante');
             if (btnCancel) btnCancel.classList.remove('hidden');
-            cambiarPestana('cuadrante');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1815,6 +1818,9 @@
                 }
                 guardarCampoCuadrante(item.id, '');
             });
+            const elDiario = document.getElementById('cuad-diario');
+            if (elDiario) elDiario.value = '';
+            guardarCampoCuadrante('diario', '');
         }
 
         function eliminarCuadrante(id) {
@@ -3091,15 +3097,95 @@
             r.readAsText(arch);
         }
 
-        function descargarArchivo(contenido, nombre, tipo) {
-            const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = nombre;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
+        function fusionarJSON(event) {
+            const arch = event.target.files[0]; if (!arch) return;
+            const r = new FileReader();
+            r.onload = (e) => {
+                try {
+                    const d = JSON.parse(e.target.result);
+                    if (!d || typeof d !== 'object') throw new Error();
+
+                    const contarNuevosPorId = (actual, entrante) => {
+                        if (!Array.isArray(entrante)) return [];
+                        const ids = new Set((actual || []).map(x => String(x && x.id)));
+                        return entrante.filter(x => x && x.id !== undefined && !ids.has(String(x.id)));
+                    };
+
+                    const nuevasSalidas = contarNuevosPorId(salidas, d.salidas);
+                    const nuevasPracticas = contarNuevosPorId(practicas, d.practicas);
+                    const nuevosMenus = contarNuevosPorId(menus, d.menus);
+                    const nuevosCuadrantes = contarNuevosPorId(cuadrantes, d.cuadrantes);
+                    const totalNuevos = nuevasSalidas.length + nuevasPracticas.length + nuevosMenus.length + nuevosCuadrantes.length;
+
+                    const resumen = totalNuevos > 0
+                        ? `Se añadirán ${nuevasSalidas.length} salidas, ${nuevasPracticas.length} prácticas, ${nuevosMenus.length} peñas y ${nuevosCuadrantes.length} cuadrantes nuevos (además de etiquetas nuevas), sin borrar nada actual. ¿Fusionar?`
+                        : 'No hay registros nuevos por ID, pero se fusionarán las etiquetas/listas nuevas que falten sin borrar nada actual. ¿Continuar?';
+
+                    abrirModal('Fusionar JSON', resumen, () => {
+                        const fusionarLista = (actual, entrante) => {
+                            const res = Array.isArray(actual) ? [...actual] : [];
+                            if (Array.isArray(entrante)) {
+                                entrante.forEach(item => {
+                                    if (item !== null && item !== undefined && item !== '' && !res.includes(item)) {
+                                        res.push(item);
+                                    }
+                                });
+                            }
+                            return res;
+                        };
+
+                        salidas = [...salidas, ...nuevasSalidas];
+                        practicas = [...practicas, ...nuevasPracticas];
+                        menus = [...menus, ...nuevosMenus];
+                        cuadrantes = [...cuadrantes, ...nuevosCuadrantes];
+
+                        etiquetas = fusionarLista(etiquetas, d.etiquetas);
+                        tecnicas = fusionarLista(tecnicas, d.tecnicas);
+                        vehiculos = fusionarLista(vehiculos, d.vehiculos);
+                        herramientas = fusionarLista(herramientas, d.herramientas);
+                        parques = fusionarLista(parques, d.parques);
+                        inspectores = fusionarLista(inspectores, d.inspectores);
+                        subinspectores = fusionarLista(subinspectores, d.subinspectores);
+                        tiposPractica = fusionarLista(tiposPractica, d.tiposPractica);
+                        etiquetasAlmuerzo = fusionarLista(etiquetasAlmuerzo, d.etiquetasAlmuerzo);
+                        etiquetasCena = fusionarLista(etiquetasCena, d.etiquetasCena);
+
+                        if (d.salida1Roles && typeof d.salida1Roles === 'object') {
+                            Object.keys(d.salida1Roles).forEach(k => {
+                                salida1Roles[k] = fusionarLista(salida1Roles[k], d.salida1Roles[k]);
+                            });
+                        }
+
+                        if (d.etiquetasCuadrante && typeof d.etiquetasCuadrante === 'object') {
+                            Object.keys(d.etiquetasCuadrante).forEach(k => {
+                                etiquetasCuadrante[k] = fusionarLista(etiquetasCuadrante[k], d.etiquetasCuadrante[k]);
+                            });
+                        }
+
+                        guardarEnStorage();
+                        renderizarTodoFormulario();
+                        actualizarSelectEtiquetasFiltro();
+                        actualizarDatalistsCuadrante();
+                        renderizarListaCuadrantes();
+                        renderizarListaPracticas();
+                        renderizarChipsMenu();
+                        renderizarListaMenus();
+                        poblarDesplegablesInforme();
+                        renderizarVistaPreviaInforme();
+                        renderizarHistorial();
+                        renderizarEstadisticas();
+
+                        mostrarToast(totalNuevos > 0
+                            ? `Fusión completada: ${totalNuevos} registros nuevos añadidos`
+                            : 'Ya estaba todo al día');
+                    });
+                } catch {
+                    mostrarToast('JSON no válido');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            r.readAsText(arch);
         }
 
         function cambiarModoInforme() {
