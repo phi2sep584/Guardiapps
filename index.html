@@ -2061,6 +2061,186 @@
             setTxt('stat-practicas-total', practicas.length);
             setTxt('stat-practicas-mes', practicas.filter(p => (p.fecha || '').startsWith(mesActual)).length);
             setTxt('stat-menus-total', menus.length);
+
+            const contar = (items) => {
+                const mapa = {};
+                items.forEach(k => {
+                    const key = (k || '').trim();
+                    if (!key) return;
+                    mapa[key] = (mapa[key] || 0) + 1;
+                });
+                return Object.entries(mapa).sort((a, b) => b[1] - a[1]);
+            };
+
+            const renderDoughnutYTabla = (chartRef, canvasId, emptyId, tablaId, pares, sinDatosTexto) => {
+                const canvas = document.getElementById(canvasId);
+                const empty = document.getElementById(emptyId);
+                const tabla = document.getElementById(tablaId);
+                if (chartRef) { chartRef.destroy(); chartRef = null; }
+                if (!pares.length) {
+                    if (canvas) canvas.classList.add('hidden');
+                    if (empty) { empty.classList.remove('hidden'); if (sinDatosTexto) empty.textContent = sinDatosTexto; }
+                    if (tabla) tabla.innerHTML = '';
+                    return null;
+                }
+                if (canvas) canvas.classList.remove('hidden');
+                if (empty) empty.classList.add('hidden');
+                const total = pares.reduce((acc, [, v]) => acc + v, 0);
+                const colores = pares.map((_, i) => PALETA_COLORES[i % PALETA_COLORES.length]);
+                let nuevoChart = null;
+                if (canvas && typeof Chart !== 'undefined') {
+                    nuevoChart = new Chart(canvas.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: pares.map(([k]) => k),
+                            datasets: [{ data: pares.map(([, v]) => v), backgroundColor: colores, borderWidth: 2, borderColor: '#ffffff' }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+                        }
+                    });
+                }
+                if (tabla) {
+                    tabla.innerHTML = pares.map(([k, v], i) => {
+                        const pct = total ? ((v / total) * 100).toFixed(1).replace('.', ',') : '0,0';
+                        return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
+                            <span class="flex items-center gap-2 font-medium text-slate-700 truncate">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${colores[i]}"></span>
+                                <span class="truncate">${escaparHTML(k)}</span>
+                            </span>
+                            <span class="font-bold text-slate-900 shrink-0">${v} <span class="text-slate-400 font-semibold">(${pct}%)</span></span>
+                        </div>`;
+                    }).join('');
+                }
+                return nuevoChart;
+            };
+
+            // 1. Tipos de salida
+            const paresTipos = contar(salidas.flatMap(s => s.etiquetas || []));
+            setTxt('stat-frecuente', paresTipos.length ? paresTipos[0][0] : '—');
+            chartTipos = renderDoughnutYTabla(chartTipos, 'chart-tipos', 'sin-datos-tipos', 'tabla-porcentajes', paresTipos);
+
+            // 2. Técnicas en salidas
+            const paresTec = contar(salidas.filter(s => s.requiereTecnica === 'Sí').flatMap(s => s.tecnicas || []));
+            chartTecnicas = renderDoughnutYTabla(chartTecnicas, 'chart-tecnicas', 'sin-datos-tecnicas', 'tabla-porcentajes-tecnicas', paresTec);
+
+            // 3. Evolución mensual
+            const canvasMes = document.getElementById('chart-mensual');
+            const emptyMes = document.getElementById('sin-datos-mensual');
+            if (chartMensual) { chartMensual.destroy(); chartMensual = null; }
+            const mapaMeses = {};
+            salidas.forEach(s => {
+                if (!s.fecha || s.fecha.length < 7) return;
+                const ym = s.fecha.slice(0, 7);
+                mapaMeses[ym] = (mapaMeses[ym] || 0) + 1;
+            });
+            const mesesOrdenados = Object.keys(mapaMeses).sort();
+            if (!mesesOrdenados.length) {
+                if (canvasMes) canvasMes.classList.add('hidden');
+                if (emptyMes) emptyMes.classList.remove('hidden');
+            } else {
+                if (canvasMes) canvasMes.classList.remove('hidden');
+                if (emptyMes) emptyMes.classList.add('hidden');
+                if (canvasMes && typeof Chart !== 'undefined') {
+                    chartMensual = new Chart(canvasMes.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: mesesOrdenados.map(formatearMesCorto),
+                            datasets: [{
+                                label: 'Salidas',
+                                data: mesesOrdenados.map(m => mapaMeses[m]),
+                                backgroundColor: 'rgba(220, 38, 38, 0.85)',
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                }
+            }
+
+            // 4. Prácticas
+            const paresPraTipos = contar(practicas.flatMap(p => p.tipos || []));
+            setTxt('stat-practicas-frecuente', paresPraTipos.length ? paresPraTipos[0][0] : '—');
+            chartPracticasTipos = renderDoughnutYTabla(chartPracticasTipos, 'chart-practicas-tipos', 'sin-datos-practicas-tipos', 'tabla-porcentajes-practicas-tipos', paresPraTipos);
+
+            const paresPraTec = contar(practicas.flatMap(p => p.tecnicas || []));
+            chartPracticasTecnicas = renderDoughnutYTabla(chartPracticasTecnicas, 'chart-practicas-tecnicas', 'sin-datos-practicas-tecnicas', 'tabla-porcentajes-practicas-tecnicas', paresPraTec);
+
+            // 5. Peña
+            const paresAlm = contar(menus.flatMap(m => m.almuerzo || []));
+            setTxt('stat-almuerzo-frecuente', paresAlm.length ? paresAlm[0][0] : '—');
+            chartAlmuerzo = renderDoughnutYTabla(chartAlmuerzo, 'chart-almuerzo', 'sin-datos-almuerzo', 'tabla-porcentajes-almuerzo', paresAlm);
+
+            const paresCena = contar(menus.flatMap(m => m.cena || []));
+            setTxt('stat-cena-frecuente', paresCena.length ? paresCena[0][0] : '—');
+            chartCena = renderDoughnutYTabla(chartCena, 'chart-cena', 'sin-datos-cena', 'tabla-porcentajes-cena', paresCena);
+
+            // 6. Poblar desplegables de Coincidentes en Cuadrantes y Herramientas
+            const selCuadP = document.getElementById('stat-coincidente-cuad-persona');
+            if (selCuadP) {
+                const prev = selCuadP.value;
+                const setP = new Set();
+                cuadrantes.forEach(c => Object.values(c.puestos || {}).forEach(v => normalizarListaCuad(v).forEach(n => setP.add(n))));
+                Object.values(etiquetasCuadrante || {}).forEach(arr => (arr || []).forEach(n => { if (n && n.trim()) setP.add(n.trim()); }));
+                const ord = Array.from(setP).sort((a, b) => a.localeCompare(b, 'es'));
+                selCuadP.innerHTML = '<option value="">Todo el personal</option>' + ord.map(p => `<option value="${escaparHTML(p)}">${escaparHTML(p)}</option>`).join('');
+                if (prev && ord.includes(prev)) selCuadP.value = prev;
+            }
+            const selCuadPuesto = document.getElementById('stat-coincidente-cuad-puesto');
+            if (selCuadPuesto && selCuadPuesto.options.length <= 1) {
+                selCuadPuesto.innerHTML = '<option value="">Todos los puestos</option>' +
+                    CONFIG_CUADRANTE.map(item => `<option value="${item.id}">${item.label}</option>`).join('');
+            }
+            const selHer = document.getElementById('stat-herramienta-sel');
+            if (selHer) {
+                const prev = selHer.value;
+                const setH = new Set([...(herramientas || []), ...salidas.flatMap(s => s.herramientas || []), ...practicas.flatMap(p => p.herramientas || [])].filter(Boolean));
+                const ord = Array.from(setH).sort((a, b) => a.localeCompare(b, 'es'));
+                selHer.innerHTML = '<option value="">Selecciona una herramienta...</option>' + ord.map(h => `<option value="${escaparHTML(h)}">${escaparHTML(h)}</option>`).join('');
+                if (prev && ord.includes(prev)) selHer.value = prev;
+            }
+            actualizarStatHerramienta();
+        }
+
+        function actualizarStatHerramienta() {
+            const sel = document.getElementById('stat-herramienta-sel');
+            const elSal = document.getElementById('stat-herramienta-salidas-total');
+            const elSalPct = document.getElementById('stat-herramienta-salidas-pct');
+            const elPra = document.getElementById('stat-herramienta-practicas-total');
+            const elPraPct = document.getElementById('stat-herramienta-practicas-pct');
+            const elLista = document.getElementById('stat-herramienta-lista');
+            if (!sel || !elSal || !elSalPct || !elPra || !elPraPct || !elLista) return;
+
+            const h = sel.value;
+            if (!h) {
+                elSal.textContent = '0'; elSalPct.textContent = '0%';
+                elPra.textContent = '0'; elPraPct.textContent = '0%';
+                elLista.innerHTML = 'Selecciona una herramienta del desplegable para ver su uso y porcentaje en salidas y prácticas.';
+                return;
+            }
+            const sMatch = salidas.filter(s => (s.herramientas || []).includes(h));
+            const pMatch = practicas.filter(p => (p.herramientas || []).includes(h));
+            elSal.textContent = sMatch.length;
+            elSalPct.textContent = `${salidas.length ? Math.round((sMatch.length / salidas.length) * 100) : 0}%`;
+            elPra.textContent = pMatch.length;
+            elPraPct.textContent = `${practicas.length ? Math.round((pMatch.length / practicas.length) * 100) : 0}%`;
+
+            if (!sMatch.length && !pMatch.length) {
+                elLista.innerHTML = `<p class="text-xs text-slate-400">No se ha usado «${escaparHTML(h)}» en ninguna salida ni práctica.</p>`;
+                return;
+            }
+            const filas = [
+                ...sMatch.map(s => `<div class="flex justify-between gap-2 bg-red-50/50 border border-red-100 rounded-xl px-3 py-1.5"><span class="font-bold text-red-800">🚒 ${formatearFechaES(s.fecha)} · ${escaparHTML(s.hora || '')}</span><span class="text-slate-600 truncate">${escaparHTML(s.zona || '')}</span></div>`),
+                ...pMatch.map(p => `<div class="flex justify-between gap-2 bg-emerald-50/50 border border-emerald-100 rounded-xl px-3 py-1.5"><span class="font-bold text-emerald-800">✅ ${formatearFechaES(p.fecha)} · ${escaparHTML(p.guardia || '')}</span><span class="text-slate-600 truncate">${escaparHTML((p.tipos || []).join(', '))}</span></div>`)
+            ];
+            elLista.innerHTML = filas.join('');
         }
 
         function actualizarVisibilidadTecnica() {
