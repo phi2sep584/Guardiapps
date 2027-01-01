@@ -875,46 +875,6 @@
                 </div>
             </div>
 
-            <!-- Estadísticas de Peña -->
-            <div class="pt-4 border-t border-slate-200/80 space-y-4">
-                <div class="flex items-center justify-between px-1">
-                    <h2 class="text-base font-extrabold text-slate-900">Estadísticas de Peña</h2>
-                    <span class="text-xs text-slate-500 font-medium">Almuerzos y cenas registradas</span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 border-t-4 border-t-slate-800">
-                        <p class="text-xs font-semibold text-slate-500">Total de peñas</p>
-                        <p id="stat-menus-total" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 border-t-4 border-t-amber-500">
-                        <p class="text-xs font-semibold text-slate-500">Almuerzo más frecuente</p>
-                        <p id="stat-almuerzo-frecuente" class="text-base sm:text-lg font-extrabold text-slate-900 mt-2 leading-snug truncate">—</p>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 border-t-4 border-t-indigo-600 col-span-2 sm:col-span-1">
-                        <p class="text-xs font-semibold text-slate-500">Cena más frecuente</p>
-                        <p id="stat-cena-frecuente" class="text-base sm:text-lg font-extrabold text-slate-900 mt-2 leading-snug truncate">—</p>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-                        <h3 class="text-sm font-bold text-slate-900 mb-3">🍽️ Almuerzos más frecuentes</h3>
-                        <div class="relative h-64 flex items-center justify-center">
-                            <canvas id="chart-almuerzo"></canvas>
-                            <p id="sin-datos-almuerzo" class="hidden text-sm text-slate-400">Registra menús con almuerzo para ver el gráfico.</p>
-                        </div>
-                        <div id="tabla-porcentajes-almuerzo" class="mt-4 space-y-1.5 text-xs"></div>
-                    </div>
-                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-                        <h3 class="text-sm font-bold text-slate-900 mb-3">🌙 Cenas más frecuentes</h3>
-                        <div class="relative h-64 flex items-center justify-center">
-                            <canvas id="chart-cena"></canvas>
-                            <p id="sin-datos-cena" class="hidden text-sm text-slate-400">Registra menús con cena para ver el gráfico.</p>
-                        </div>
-                        <div id="tabla-porcentajes-cena" class="mt-4 space-y-1.5 text-xs"></div>
-                    </div>
-                </div>
-            </div>
-
             <!-- Estadística: Coincidente en Salidas -->
             <div class="pt-4 border-t border-slate-200/80 space-y-4">
                 <div class="flex items-center justify-between px-1">
@@ -1020,6 +980,129 @@
                     </div>
                     <div id="stat-herramienta-lista" class="space-y-2 text-xs text-slate-500">
                         Selecciona una herramienta del desplegable para ver su uso y porcentaje en salidas y prácticas.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estadística: Contador de Puestos por Persona -->
+            <div class="pt-4 border-t border-slate-200/80 space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="text-base font-extrabold text-slate-900">Contador de Puestos por Persona</h2>
+                    <span class="text-xs text-slate-500 font-medium">Veces que ha ejercido en cada puesto (Cuadrantes y Salidas)</span>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="stat-puesto-persona" class="block text-xs font-semibold text-slate-700 mb-1.5">Persona</label>
+                            <select id="stat-puesto-persona" onchange="actualizarStatPuestoPersona()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                                <option value="">Selecciona una persona...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="stat-puesto-rol" class="block text-xs font-semibold text-slate-700 mb-1.5">Puesto</label>
+                            <select id="stat-puesto-rol" onchange="actualizarStatPuestoPersona()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                                <option value="">Todos los puestos</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-[11px] font-semibold text-indigo-900 uppercase tracking-wide">Veces en ese puesto</p>
+                            <p id="stat-puesto-total" class="text-2xl font-extrabold text-indigo-700 leading-tight">0</p>
+                        </div>
+                        <span id="stat-puesto-desglose" class="text-xs font-bold text-indigo-900 bg-white border border-indigo-200 px-2.5 py-1 rounded-full">0 cuadrantes · 0 salidas</span>
+                    </div>
+                    <div id="stat-puesto-lista" class="space-y-2 text-xs text-slate-500">
+                        Selecciona una persona y un puesto para ver el recuento y las fechas.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estadísticas de Peña (al fondo) -->
+            <div class="pt-4 border-t border-slate-200/80 space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="text-base font-extrabold text-slate-900">Estadísticas de Peña</h2>
+                    <span class="text-xs text-slate-500 font-medium">Almuerzos y cenas registradas</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 border-t-4 border-t-slate-800">
+                        <p class="text-xs font-semibold text-slate-500">Total de peñas</p>
+                        <p id="stat-menus-total" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 border-t-4 border-t-amber-500">
+                        <p class="text-xs font-semibold text-slate-500">Almuerzo más frecuente</p>
+                        <p id="stat-almuerzo-frecuente" class="text-base sm:text-lg font-extrabold text-slate-900 mt-2 leading-snug truncate">—</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 border-t-4 border-t-indigo-600 col-span-2 sm:col-span-1">
+                        <p class="text-xs font-semibold text-slate-500">Cena más frecuente</p>
+                        <p id="stat-cena-frecuente" class="text-base sm:text-lg font-extrabold text-slate-900 mt-2 leading-snug truncate">—</p>
+                    </div>
+                </div>
+
+                <!-- Resumen de gastos de peñas con filtro por mes o rango de fechas -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">Gastos de peñas</h3>
+                            <p class="text-xs text-slate-500">Filtra por mes o rango de fechas para calcular el gasto total y medio.</p>
+                        </div>
+                        <select id="menu-gasto-modo" onchange="cambiarModoGastoMenu()" class="w-full sm:w-44 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="todo">Todas las peñas</option>
+                            <option value="mes">Por mes</option>
+                            <option value="rango">Rango de fechas</option>
+                        </select>
+                    </div>
+
+                    <div id="menu-gasto-mes-wrap" class="hidden max-w-xs">
+                        <label for="menu-gasto-mes" class="block text-xs font-semibold text-slate-700 mb-1">Selecciona el mes</label>
+                        <input type="month" id="menu-gasto-mes" onchange="actualizarResumenGastosMenu()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+
+                    <div id="menu-gasto-rango-wrap" class="hidden flex flex-col sm:flex-row gap-3">
+                        <div>
+                            <label for="menu-gasto-desde" class="block text-xs font-semibold text-slate-700 mb-1">Desde</label>
+                            <input type="date" id="menu-gasto-desde" onchange="actualizarResumenGastosMenu()" class="w-full sm:w-44 rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label for="menu-gasto-hasta" class="block text-xs font-semibold text-slate-700 mb-1">Hasta</label>
+                            <input type="date" id="menu-gasto-hasta" onchange="actualizarResumenGastosMenu()" class="w-full sm:w-44 rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-[11px] font-semibold text-emerald-900 uppercase tracking-wide">Gasto total</p>
+                                <p id="menu-gasto-total" class="text-2xl font-extrabold text-emerald-700 leading-tight">0,00 €</p>
+                            </div>
+                            <span id="menu-gasto-count" class="text-xs font-bold text-emerald-900 bg-white border border-emerald-200 px-2.5 py-1 rounded-full">0 peñas</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-[11px] font-semibold text-slate-600 uppercase tracking-wide">Gasto medio</p>
+                                <p id="menu-gasto-medio" class="text-2xl font-extrabold text-slate-900 leading-tight">0,00 €</p>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-500">por peña</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="text-sm font-bold text-slate-900 mb-3">🍽️ Almuerzos más frecuentes</h3>
+                        <div class="relative h-64 flex items-center justify-center">
+                            <canvas id="chart-almuerzo"></canvas>
+                            <p id="sin-datos-almuerzo" class="hidden text-sm text-slate-400">Registra menús con almuerzo para ver el gráfico.</p>
+                        </div>
+                        <div id="tabla-porcentajes-almuerzo" class="mt-4 space-y-1.5 text-xs"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="text-sm font-bold text-slate-900 mb-3">🌙 Cenas más frecuentes</h3>
+                        <div class="relative h-64 flex items-center justify-center">
+                            <canvas id="chart-cena"></canvas>
+                            <p id="sin-datos-cena" class="hidden text-sm text-slate-400">Registra menús con cena para ver el gráfico.</p>
+                        </div>
+                        <div id="tabla-porcentajes-cena" class="mt-4 space-y-1.5 text-xs"></div>
                     </div>
                 </div>
             </div>
@@ -1786,6 +1869,7 @@
             const cont = document.getElementById('lista-menus');
             const cnt = document.getElementById('contador-menus');
             if (cnt) cnt.textContent = `${menus.length} ${menus.length === 1 ? 'peña' : 'peñas'}`;
+            actualizarResumenGastosMenu();
             if (!cont) return;
             if (!menus.length) {
                 cont.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-400">No hay peñas registradas todavía.</div>';
@@ -1806,6 +1890,53 @@
                     ${m.notas ? `<p class="text-xs text-slate-600 whitespace-pre-line">${escaparHTML(m.notas)}</p>` : ''}
                     ${renderizarVinculosFecha(m.fecha, 'menu')}
                 </div>`).join('');
+        }
+
+        function cambiarModoGastoMenu() {
+            const modo = document.getElementById('menu-gasto-modo')?.value || 'todo';
+            const wrapMes = document.getElementById('menu-gasto-mes-wrap');
+            const wrapRango = document.getElementById('menu-gasto-rango-wrap');
+            if (wrapMes) wrapMes.classList.toggle('hidden', modo !== 'mes');
+            if (wrapRango) wrapRango.classList.toggle('hidden', modo !== 'rango');
+            if (modo === 'mes') {
+                const inpMes = document.getElementById('menu-gasto-mes');
+                if (inpMes && !inpMes.value) inpMes.value = fechaHoyISO().slice(0, 7);
+            }
+            actualizarResumenGastosMenu();
+        }
+
+        function actualizarResumenGastosMenu() {
+            const elTot = document.getElementById('menu-gasto-total');
+            const elMed = document.getElementById('menu-gasto-medio');
+            const elCnt = document.getElementById('menu-gasto-count');
+            if (!elTot || !elMed || !elCnt) return;
+
+            const modo = document.getElementById('menu-gasto-modo')?.value || 'todo';
+            const mes = document.getElementById('menu-gasto-mes')?.value || '';
+            const desde = document.getElementById('menu-gasto-desde')?.value || '';
+            const hasta = document.getElementById('menu-gasto-hasta')?.value || '';
+
+            const filtradas = menus.filter(m => {
+                if (modo === 'mes') return Boolean(mes && m.fecha && m.fecha.startsWith(mes));
+                if (modo === 'rango') {
+                    if (!m.fecha) return false;
+                    if (desde && m.fecha < desde) return false;
+                    if (hasta && m.fecha > hasta) return false;
+                    return true;
+                }
+                return true;
+            });
+
+            const conPrecio = filtradas
+                .map(m => (m.precio !== '' && m.precio !== null && m.precio !== undefined) ? Number(m.precio) : NaN)
+                .filter(v => !Number.isNaN(v));
+
+            const total = conPrecio.reduce((acc, v) => acc + v, 0);
+            const medio = conPrecio.length ? (total / conPrecio.length) : 0;
+
+            elTot.textContent = `${total.toFixed(2).replace('.', ',')} €`;
+            elMed.textContent = `${medio.toFixed(2).replace('.', ',')} €`;
+            elCnt.textContent = `${conPrecio.length} ${conPrecio.length === 1 ? 'peña' : 'peñas'}`;
         }
 
         // --- HISTORIAL Y RENDERIZADO DE SALIDAS ---
@@ -2006,6 +2137,8 @@
             setTxt('stat-cena-frecuente', paresCena.length ? paresCena[0][0] : '—');
             chartCena = renderDoughnutYTabla(chartCena, 'chart-cena', 'sin-datos-cena', 'tabla-porcentajes-cena', paresCena);
 
+            actualizarResumenGastosMenu();
+
             // 6. Poblar desplegables de Coincidentes en Cuadrantes y Herramientas
             const selCuadP = document.getElementById('stat-coincidente-cuad-persona');
             if (selCuadP) {
@@ -2031,6 +2164,125 @@
                 if (prev && ord.includes(prev)) selHer.value = prev;
             }
             actualizarStatHerramienta();
+
+            // 7. Poblar desplegables del Contador de Puestos por Persona
+            const selPP = document.getElementById('stat-puesto-persona');
+            if (selPP) {
+                const prev = selPP.value;
+                const setPersonas = new Set();
+                cuadrantes.forEach(c => Object.values(c.puestos || {}).forEach(v => normalizarListaCuad(v).forEach(n => setPersonas.add(n))));
+                salidas.forEach(s => obtenerPersonalDeSalida(s).forEach(n => setPersonas.add(n)));
+                Object.values(etiquetasCuadrante || {}).forEach(arr => (arr || []).forEach(n => { if (n && n.trim()) setPersonas.add(n.trim()); }));
+                const ord = Array.from(setPersonas).sort((a, b) => a.localeCompare(b, 'es'));
+                selPP.innerHTML = '<option value="">Selecciona una persona...</option>' + ord.map(p => `<option value="${escaparHTML(p)}">${escaparHTML(p)}</option>`).join('');
+                if (prev && ord.includes(prev)) selPP.value = prev;
+            }
+            const selPR = document.getElementById('stat-puesto-rol');
+            if (selPR && selPR.options.length <= 1) {
+                selPR.innerHTML = '<option value="">Todos los puestos</option>' +
+                    '<option value="JD_TODOS">JD (cualquier JD)</option>' +
+                    CONFIG_CUADRANTE.map(item => `<option value="${item.id}">${item.label}</option>`).join('');
+            }
+            actualizarStatPuestoPersona();
+        }
+
+        function actualizarStatPuestoPersona() {
+            const selP = document.getElementById('stat-puesto-persona');
+            const selR = document.getElementById('stat-puesto-rol');
+            const elTot = document.getElementById('stat-puesto-total');
+            const elDes = document.getElementById('stat-puesto-desglose');
+            const elLis = document.getElementById('stat-puesto-lista');
+            if (!selP || !selR || !elTot || !elDes || !elLis) return;
+
+            const persona = selP.value;
+            const rol = selR.value;
+
+            if (!persona) {
+                elTot.textContent = '0';
+                elDes.textContent = '0 cuadrantes · 0 salidas';
+                elLis.innerHTML = 'Selecciona una persona y un puesto para ver el recuento y las fechas.';
+                return;
+            }
+
+            const mapaSalidaKeyACuad = (n, k) => {
+                if (k === 'jefe') return `jd${n}`;
+                if (k === 'conductor') return `c${n}`;
+                if (k === 'b1') return `b${n}1`;
+                if (k === 'b2') return `b${n}2`;
+                if (k === 'b3') return `b${n}3`;
+                if (k === 'ae') return 'ae';
+                if (k === 'cu') return 'cu';
+                if (k === 'umsi') return 'umsi';
+                return '';
+            };
+
+            const coincideRol = (puestoId) => {
+                if (!rol) return true;
+                if (rol === 'JD_TODOS') return puestoId === 'jd1' || puestoId === 'jd2' || puestoId === 'jd3' || puestoId === 'jefe';
+                return puestoId === rol;
+            };
+
+            const hallazgos = [];
+            let countCuad = 0;
+            let countSal = 0;
+
+            cuadrantes.forEach(c => {
+                if (!c.puestos) return;
+                const puestosOk = CONFIG_CUADRANTE
+                    .filter(item => coincideRol(item.id) && normalizarListaCuad(c.puestos[item.id]).includes(persona))
+                    .map(item => item.label);
+                if (puestosOk.length) {
+                    countCuad += puestosOk.length;
+                    hallazgos.push({
+                        tipo: 'cuadrante',
+                        fecha: c.fecha || '',
+                        detalle: puestosOk.join(', ')
+                    });
+                }
+            });
+
+            salidas.forEach(s => {
+                const puestosOk = [];
+                if (coincideRol('parque') && (s.parques || []).includes(persona)) puestosOk.push('Parque');
+                if (coincideRol('inspector') && (s.inspectores || []).includes(persona)) puestosOk.push('Inspector');
+                if (coincideRol('subinspector') && (s.subinspectores || []).includes(persona)) puestosOk.push('Subinspector');
+                [1, 2, 3].forEach(n => {
+                    const sal = s[`salida${n}`];
+                    if (!sal || typeof sal !== 'object') return;
+                    Object.entries(sal).forEach(([k, arr]) => {
+                        if (!Array.isArray(arr) || !arr.includes(persona)) return;
+                        const mapped = mapaSalidaKeyACuad(n, k);
+                        if (coincideRol(mapped) || (rol === 'JD_TODOS' && k === 'jefe')) {
+                            const label = (k === 'b1' || k === 'b2' || k === 'b3') ? `B${n}${k[1]}` : (k === 'jefe' ? `JD${n}` : (k === 'conductor' ? `C${n}` : (SALIDA1_LABELS[k] || k)));
+                            puestosOk.push(label);
+                        }
+                    });
+                });
+                if (puestosOk.length) {
+                    countSal += puestosOk.length;
+                    hallazgos.push({
+                        tipo: 'salida',
+                        fecha: s.fecha || '',
+                        hora: s.hora || '',
+                        zona: s.zona || '',
+                        detalle: puestosOk.join(', ')
+                    });
+                }
+            });
+
+            elTot.textContent = countCuad + countSal;
+            elDes.textContent = `${countCuad} cuadrantes · ${countSal} salidas`;
+
+            if (!hallazgos.length) {
+                elLis.innerHTML = `<p class="text-xs text-slate-400">No hay registros de «${escaparHTML(persona)}» en ese puesto.</p>`;
+                return;
+            }
+
+            hallazgos.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+            elLis.innerHTML = hallazgos.map(h => h.tipo === 'cuadrante'
+                ? `<div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5"><span class="font-bold text-slate-800">📋 ${formatearFechaES(h.fecha)}</span><span class="bg-indigo-50 text-indigo-800 border border-indigo-200 font-semibold px-2 py-0.5 rounded-full">${escaparHTML(h.detalle)}</span></div>`
+                : `<div class="flex flex-wrap items-center justify-between gap-2 bg-red-50/50 border border-red-100 rounded-xl px-3 py-1.5"><span class="font-bold text-red-800">🚒 ${formatearFechaES(h.fecha)} · ${escaparHTML(h.hora)} — ${escaparHTML(h.zona)}</span><span class="bg-white text-red-800 border border-red-200 font-semibold px-2 py-0.5 rounded-full">${escaparHTML(h.detalle)}</span></div>`
+            ).join('');
         }
 
         function actualizarStatHerramienta() {
