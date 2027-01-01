@@ -1401,7 +1401,21 @@
             const puestos = {};
             CONFIG_CUADRANTE.forEach(item => {
                 if (item.multi) {
-                    const lista = Array.isArray(cuadMultiSeleccionados[item.id]) ? cuadMultiSeleccionados[item.id] : [];
+                    const lista = Array.isArray(cuadMultiSeleccionados[item.id]) ? [...cuadMultiSeleccionados[item.id]] : [];
+                    const el = document.getElementById('cuad-' + item.id);
+                    const pendiente = el ? el.value.trim() : '';
+                    if (pendiente) {
+                        pendiente.split(',').map(x => x.trim()).filter(Boolean).forEach(v => {
+                            if (!lista.includes(v)) lista.push(v);
+                            if (!Array.isArray(etiquetasCuadrante[item.grupo])) etiquetasCuadrante[item.grupo] = [];
+                            if (!etiquetasCuadrante[item.grupo].includes(v)) {
+                                etiquetasCuadrante[item.grupo].push(v);
+                            }
+                        });
+                        cuadMultiSeleccionados[item.id] = lista;
+                        if (el) el.value = '';
+                        renderizarChipsCuadranteMulti(item.id);
+                    }
                     if (lista.length) puestos[item.id] = lista.join(', ');
                 } else {
                     const el = document.getElementById('cuad-' + item.id);
