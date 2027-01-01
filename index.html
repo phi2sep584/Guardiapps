@@ -185,21 +185,21 @@
                         <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5">
                             <label for="sal-parque" class="block text-xs font-bold uppercase tracking-wide text-emerald-900 mb-1.5">Parque</label>
                             <div class="flex gap-2">
-                                <input type="text" id="sal-parque" list="dl-cuad-parque" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarMandoSalida('parque');}" class="flex-1 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
+                                <input type="text" id="sal-parque" data-custom-cuad="parque" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarMandoSalida('parque');}" class="flex-1 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-600 outline-none">
                                 <button type="button" onclick="agregarMandoSalida('parque')" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shrink-0">+</button>
                             </div>
                         </div>
                         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
                             <label for="sal-inspector" class="block text-xs font-bold uppercase tracking-wide text-slate-800 mb-1.5">Inspector</label>
                             <div class="flex gap-2">
-                                <input type="text" id="sal-inspector" list="dl-cuad-inspector" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarMandoSalida('inspector');}" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-slate-700 outline-none">
+                                <input type="text" id="sal-inspector" data-custom-cuad="inspector" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarMandoSalida('inspector');}" class="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-slate-700 outline-none">
                                 <button type="button" onclick="agregarMandoSalida('inspector')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shrink-0">+</button>
                             </div>
                         </div>
                         <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5">
                             <label for="sal-subinspector" class="block text-xs font-bold uppercase tracking-wide text-blue-900 mb-1.5">Subinspector</label>
                             <div class="flex gap-2">
-                                <input type="text" id="sal-subinspector" list="dl-cuad-subinspector" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarMandoSalida('subinspector');}" class="flex-1 rounded-xl border border-blue-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-blue-600 outline-none">
+                                <input type="text" id="sal-subinspector" data-custom-cuad="subinspector" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarMandoSalida('subinspector');}" class="flex-1 rounded-xl border border-blue-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-blue-600 outline-none">
                                 <button type="button" onclick="agregarMandoSalida('subinspector')" class="px-3 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition shrink-0">+</button>
                             </div>
                         </div>
@@ -213,7 +213,7 @@
                         <div class="bg-red-50/90 border-2 border-red-400 rounded-xl p-3.5">
                             <label for="s1-jefe" class="block text-xs font-bold uppercase tracking-wide text-red-900 mb-2">Jefe de dotación</label>
                             <div class="flex gap-2 max-w-md">
-                                <input type="text" id="s1-jefe" list="dl-cuad-jd" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'jefe');}" class="flex-1 rounded-xl border border-red-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-red-600 outline-none">
+                                <input type="text" id="s1-jefe" data-custom-cuad="jd" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'jefe');}" class="flex-1 rounded-xl border border-red-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-red-600 outline-none">
                                 <button type="button" onclick="agregarRolSalidaRapido(1, 'jefe')" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shrink-0">+</button>
                             </div>
                         </div>
@@ -221,107 +221,57 @@
                             <div>
                                 <label for="s1-conductor" class="block text-xs font-bold text-amber-900 mb-1.5">Conductor</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="s1-conductor" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'conductor');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                    <input type="text" id="s1-conductor" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'conductor');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                     <button type="button" onclick="agregarRolSalidaRapido(1, 'conductor')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                 </div>
                             </div>
                             <div>
                                 <label for="s1-b1" class="block text-xs font-bold text-amber-900 mb-1.5">B11</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="s1-b1" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'b1');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                    <input type="text" id="s1-b1" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'b1');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                     <button type="button" onclick="agregarRolSalidaRapido(1, 'b1')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                 </div>
                             </div>
                             <div>
                                 <label for="s1-b2" class="block text-xs font-bold text-amber-900 mb-1.5">B12</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="s1-b2" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'b2');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                    <input type="text" id="s1-b2" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'b2');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                     <button type="button" onclick="agregarRolSalidaRapido(1, 'b2')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                 </div>
                             </div>
                             <div>
                                 <label for="s1-b3" class="block text-xs font-bold text-amber-900 mb-1.5">B13</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="s1-b3" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'b3');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                    <input type="text" id="s1-b3" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'b3');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                     <button type="button" onclick="agregarRolSalidaRapido(1, 'b3')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                 </div>
                             </div>
                             <div>
                                 <label for="s1-conductor2" class="block text-xs font-bold text-amber-900 mb-1.5">Conductor 2</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="s1-conductor2" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'conductor2');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                    <input type="text" id="s1-conductor2" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'conductor2');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                     <button type="button" onclick="agregarRolSalidaRapido(1, 'conductor2')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                 </div>
                             </div>
                             <div>
                                 <label for="s1-ae" class="block text-xs font-bold text-amber-900 mb-1.5">AE</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="s1-ae" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'ae');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                    <input type="text" id="s1-ae" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'ae');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                     <button type="button" onclick="agregarRolSalidaRapido(1, 'ae')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Salida 2 -->
-                    <div class="bg-white border-2 border-slate-900 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
-                        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">🚒 Salida 2</h3>
-                            <button type="button" onclick="toggleSalida(2)" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition">
-                                <span id="texto-toggle-s2">Desplegar</span>
-                                <svg id="icono-toggle-s2" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                            </button>
-                        </div>
-                        <div id="contenido-salida-2" class="hidden space-y-4">
-                            <div class="bg-red-50/90 border-2 border-red-400 rounded-xl p-3.5">
-                                <label for="s2-jefe" class="block text-xs font-bold uppercase tracking-wide text-red-900 mb-2">Jefe de dotación</label>
-                                <div class="flex gap-2 max-w-md">
-                                    <input type="text" id="s2-jefe" list="dl-cuad-jd" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(2,'jefe');}" class="flex-1 rounded-xl border border-red-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-red-600 outline-none">
-                                    <button type="button" onclick="agregarRolSalidaRapido(2, 'jefe')" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shrink-0">+</button>
+                            <div>
+                                <label for="s1-cu" class="block text-xs font-bold text-teal-900 mb-1.5">CU</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="s1-cu" data-custom-cuad="cu" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'cu');}" class="flex-1 rounded-xl border border-teal-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-teal-600 outline-none">
+                                    <button type="button" onclick="agregarRolSalidaRapido(1, 'cu')" class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition shrink-0">+</button>
                                 </div>
                             </div>
-                            <div class="bg-amber-50/90 border-2 border-amber-400 rounded-xl p-3.5 grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label for="s2-conductor" class="block text-xs font-bold text-amber-900 mb-1.5">Conductor</label>
-                                    <div class="flex gap-2">
-                                        <input type="text" id="s2-conductor" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(2,'conductor');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
-                                        <button type="button" onclick="agregarRolSalidaRapido(2, 'conductor')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label for="s2-b1" class="block text-xs font-bold text-amber-900 mb-1.5">B21</label>
-                                    <div class="flex gap-2">
-                                        <input type="text" id="s2-b1" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(2,'b1');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
-                                        <button type="button" onclick="agregarRolSalidaRapido(2, 'b1')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label for="s2-b2" class="block text-xs font-bold text-amber-900 mb-1.5">B22</label>
-                                    <div class="flex gap-2">
-                                        <input type="text" id="s2-b2" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(2,'b2');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
-                                        <button type="button" onclick="agregarRolSalidaRapido(2, 'b2')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label for="s2-b3" class="block text-xs font-bold text-amber-900 mb-1.5">B23</label>
-                                    <div class="flex gap-2">
-                                        <input type="text" id="s2-b3" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(2,'b3');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
-                                        <button type="button" onclick="agregarRolSalidaRapido(2, 'b3')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label for="s2-conductor2" class="block text-xs font-bold text-amber-900 mb-1.5">Conductor 2</label>
-                                    <div class="flex gap-2">
-                                        <input type="text" id="s2-conductor2" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(2,'conductor2');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
-                                        <button type="button" onclick="agregarRolSalidaRapido(2, 'conductor2')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label for="s2-ae" class="block text-xs font-bold text-amber-900 mb-1.5">AE</label>
-                                    <div class="flex gap-2">
-                                        <input type="text" id="s2-ae" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(2,'ae');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
-                                        <button type="button" onclick="agregarRolSalidaRapido(2, 'ae')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
-                                    </div>
+                            <div>
+                                <label for="s1-umsi" class="block text-xs font-bold text-rose-900 mb-1.5">UMSI</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="s1-umsi" data-custom-cuad="umsi" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(1,'umsi');}" class="flex-1 rounded-xl border border-rose-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-rose-600 outline-none">
+                                    <button type="button" onclick="agregarRolSalidaRapido(1, 'umsi')" class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold transition shrink-0">+</button>
                                 </div>
                             </div>
                         </div>
@@ -340,7 +290,7 @@
                             <div class="bg-red-50/90 border-2 border-red-400 rounded-xl p-3.5">
                                 <label for="s3-jefe" class="block text-xs font-bold uppercase tracking-wide text-red-900 mb-2">Jefe de dotación</label>
                                 <div class="flex gap-2 max-w-md">
-                                    <input type="text" id="s3-jefe" list="dl-cuad-jd" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'jefe');}" class="flex-1 rounded-xl border border-red-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-red-600 outline-none">
+                                    <input type="text" id="s3-jefe" data-custom-cuad="jd" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'jefe');}" class="flex-1 rounded-xl border border-red-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-red-600 outline-none">
                                     <button type="button" onclick="agregarRolSalidaRapido(3, 'jefe')" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shrink-0">+</button>
                                 </div>
                             </div>
@@ -348,42 +298,42 @@
                                 <div>
                                     <label for="s3-conductor" class="block text-xs font-bold text-amber-900 mb-1.5">Conductor</label>
                                     <div class="flex gap-2">
-                                        <input type="text" id="s3-conductor" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'conductor');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                        <input type="text" id="s3-conductor" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'conductor');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                         <button type="button" onclick="agregarRolSalidaRapido(3, 'conductor')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                     </div>
                                 </div>
                                 <div>
                                     <label for="s3-b1" class="block text-xs font-bold text-amber-900 mb-1.5">B31</label>
                                     <div class="flex gap-2">
-                                        <input type="text" id="s3-b1" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'b1');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                        <input type="text" id="s3-b1" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'b1');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                         <button type="button" onclick="agregarRolSalidaRapido(3, 'b1')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                     </div>
                                 </div>
                                 <div>
                                     <label for="s3-b2" class="block text-xs font-bold text-amber-900 mb-1.5">B32</label>
                                     <div class="flex gap-2">
-                                        <input type="text" id="s3-b2" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'b2');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                        <input type="text" id="s3-b2" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'b2');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                         <button type="button" onclick="agregarRolSalidaRapido(3, 'b2')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                     </div>
                                 </div>
                                 <div>
                                     <label for="s3-b3" class="block text-xs font-bold text-amber-900 mb-1.5">B33</label>
                                     <div class="flex gap-2">
-                                        <input type="text" id="s3-b3" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'b3');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                        <input type="text" id="s3-b3" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'b3');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                         <button type="button" onclick="agregarRolSalidaRapido(3, 'b3')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                     </div>
                                 </div>
                                 <div>
                                     <label for="s3-conductor2" class="block text-xs font-bold text-amber-900 mb-1.5">Conductor 2</label>
                                     <div class="flex gap-2">
-                                        <input type="text" id="s3-conductor2" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'conductor2');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                        <input type="text" id="s3-conductor2" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'conductor2');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                         <button type="button" onclick="agregarRolSalidaRapido(3, 'conductor2')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                     </div>
                                 </div>
                                 <div>
                                     <label for="s3-ae" class="block text-xs font-bold text-amber-900 mb-1.5">AE</label>
                                     <div class="flex gap-2">
-                                        <input type="text" id="s3-ae" list="dl-cuad-resto" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'ae');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                        <input type="text" id="s3-ae" data-custom-cuad="resto" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarRolSalidaRapido(3,'ae');}" class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                         <button type="button" onclick="agregarRolSalidaRapido(3, 'ae')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shrink-0">+</button>
                                     </div>
                                 </div>
@@ -406,7 +356,7 @@
                         <p class="text-[11px] text-slate-400 mb-2">Consejo: mantén pulsada una etiqueta (o clic derecho en PC) para editarla o eliminarla.</p>
                         <div id="contenedor-chips-form" class="flex flex-wrap gap-2 mb-3"></div>
                         <div class="flex gap-2 max-w-sm">
-                            <input type="text" id="nueva-etiqueta-rapida" placeholder="Nueva etiqueta personalizada..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                            <input type="text" id="nueva-etiqueta-rapida" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarEtiquetaRapida();}" placeholder="Nueva etiqueta personalizada..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
                             <button type="button" onclick="agregarEtiquetaRapida()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition shrink-0">
                                 + Añadir
                             </button>
@@ -427,7 +377,7 @@
                             <label class="block text-xs font-bold text-amber-900">¿Cuál?</label>
                             <div id="contenedor-chips-tecnicas" class="flex flex-wrap gap-2"></div>
                             <div class="flex gap-2 max-w-sm">
-                                <input type="text" id="nueva-tecnica-rapida" placeholder="Añadir nueva técnica..." class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                                <input type="text" id="nueva-tecnica-rapida" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarTecnicaRapida();}" placeholder="Añadir nueva técnica..." class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
                                 <button type="button" onclick="agregarTecnicaRapida()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition shrink-0">
                                     + Añadir
                                 </button>
@@ -440,7 +390,7 @@
                         <label class="block text-xs font-semibold text-slate-700 mb-2">Vehículo / Dotación (opcional)</label>
                         <div id="contenedor-chips-vehiculos" class="flex flex-wrap gap-2 mb-3"></div>
                         <div class="flex gap-2 max-w-sm">
-                            <input type="text" id="nuevo-vehiculo-rapido" placeholder="Añadir vehículo (ej. BUL, FSV...)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-slate-700 focus:border-slate-700 outline-none">
+                            <input type="text" id="nuevo-vehiculo-rapido" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarVehiculoRapido();}" placeholder="Añadir vehículo (ej. BUL, FSV...)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-slate-700 focus:border-slate-700 outline-none">
                             <button type="button" onclick="agregarVehiculoRapido()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition shrink-0">
                                 + Añadir
                             </button>
@@ -525,7 +475,7 @@
                         <p class="text-[11px] text-slate-400 mb-2">Mantén pulsada una etiqueta (o clic derecho en PC) para editarla o eliminarla.</p>
                         <div id="contenedor-chips-tipos-practica" class="flex flex-wrap gap-2 mb-3"></div>
                         <div class="flex gap-2 max-w-sm">
-                            <input type="text" id="nuevo-tipo-practica-rapido" placeholder="Añadir tipo de práctica..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-red-500 outline-none">
+                            <input type="text" id="nuevo-tipo-practica-rapido" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarTipoPracticaRapido();}" placeholder="Añadir tipo de práctica..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-red-500 outline-none">
                             <button type="button" onclick="agregarTipoPracticaRapido()" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition shrink-0">
                                 + Añadir
                             </button>
@@ -536,7 +486,7 @@
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">2. Técnicas</label>
                         <div id="contenedor-chips-practica-tecnicas" class="flex flex-wrap gap-2 mb-3"></div>
                         <div class="flex gap-2 max-w-sm">
-                            <input type="text" id="nueva-practica-tecnica-rapida" placeholder="Añadir nueva técnica..." class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                            <input type="text" id="nueva-practica-tecnica-rapida" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarPracticaTecnicaRapida();}" placeholder="Añadir nueva técnica..." class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
                             <button type="button" onclick="agregarPracticaTecnicaRapida()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition shrink-0">
                                 + Añadir
                             </button>
@@ -600,6 +550,8 @@
                 <datalist id="dl-cuad-subinspector"></datalist>
                 <datalist id="dl-cuad-jd"></datalist>
                 <datalist id="dl-cuad-resto"></datalist>
+                <datalist id="dl-cuad-cu"></datalist>
+                <datalist id="dl-cuad-umsi"></datalist>
 
                 <div class="p-6">
                     <div id="cuadrante-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
@@ -681,7 +633,7 @@
                             </div>
                             <div id="contenedor-chips-almuerzo" class="flex flex-wrap gap-2"></div>
                             <div class="flex gap-2">
-                                <input type="text" id="nuevo-almuerzo-rapido" placeholder="Añadir plato de almuerzo..." class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
+                                <input type="text" id="nuevo-almuerzo-rapido" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarMenuEtiquetaRapida('almuerzo');}" placeholder="Añadir plato de almuerzo..." class="flex-1 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-amber-600 outline-none">
                                 <button type="button" onclick="agregarMenuEtiquetaRapida('almuerzo')" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition shrink-0">+ Añadir</button>
                             </div>
                         </div>
@@ -694,7 +646,7 @@
                             </div>
                             <div id="contenedor-chips-cena" class="flex flex-wrap gap-2"></div>
                             <div class="flex gap-2">
-                                <input type="text" id="nuevo-cena-rapido" placeholder="Añadir plato de cena..." class="flex-1 rounded-xl border border-indigo-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-600 outline-none">
+                                <input type="text" id="nuevo-cena-rapido" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarMenuEtiquetaRapida('cena');}" placeholder="Añadir plato de cena..." class="flex-1 rounded-xl border border-indigo-300 bg-white px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-600 outline-none">
                                 <button type="button" onclick="agregarMenuEtiquetaRapida('cena')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shrink-0">+ Añadir</button>
                             </div>
                         </div>
@@ -1204,7 +1156,7 @@
         const VEHICULOS_POR_DEFECTO = ['BUP', 'BNP', 'AEA', 'FSV', 'UPC'];
         const HERRAMIENTAS_POR_DEFECTO = ['Cizalla', 'Separador', 'Motosierra', 'Radial', 'Escalera', 'Cámara térmica'];
         const TIPOS_PRACTICA_POR_DEFECTO = ['Incendio interior', 'Rescate en altura', 'Excarcelación', 'Sanitario / RCP', 'Bomba y mangueras', 'Material / Equipos'];
-        const SALIDA1_LABELS = { jefe: 'Jefe de dotación', conductor: 'Conductor', b1: 'B1', b2: 'B2', b3: 'B3', conductor2: 'Conductor 2', ae: 'AE' };
+        const SALIDA1_LABELS = { jefe: 'Jefe de dotación', conductor: 'Conductor', b1: 'B1', b2: 'B2', b3: 'B3', conductor2: 'Conductor 2', ae: 'AE', cu: 'CU', umsi: 'UMSI' };
         const PALETA_COLORES = ['#dc2626', '#d97706', '#2563eb', '#059669', '#7c3aed', '#0891b2', '#64748b', '#db2777', '#ea580c', '#4f46e5', '#16a34a', '#9333ea'];
 
         const CONFIG_CUADRANTE = [
@@ -1228,13 +1180,15 @@
             { id: 'b31', label: 'B31', grupo: 'resto', badge: 'bg-amber-500 text-white' },
             { id: 'b32', label: 'B32', grupo: 'resto', badge: 'bg-amber-500 text-white' },
             { id: 'b33', label: 'B33', grupo: 'resto', badge: 'bg-amber-500 text-white' },
-            { id: 'cvl', label: 'CVL', grupo: 'resto', badge: 'bg-indigo-700 text-white' }
+            { id: 'cvl', label: 'CVL', grupo: 'resto', badge: 'bg-indigo-700 text-white' },
+            { id: 'cu', label: 'CU', grupo: 'cu', badge: 'bg-teal-700 text-white' },
+            { id: 'umsi', label: 'UMSI', grupo: 'umsi', badge: 'bg-rose-700 text-white' }
         ];
 
         let salidas = [], etiquetas = [], tecnicas = [], vehiculos = [], herramientas = [], parques = [], inspectores = [], subinspectores = [], practicas = [], tiposPractica = [];
         let menus = [], etiquetasAlmuerzo = [], etiquetasCena = [];
         let salida1Roles = { jefe: [], conductor: [], bomberos: [], conductor2: [], ae: [] };
-        let etiquetasCuadrante = { parque: [], inspector: [], subinspector: [], jd: [], resto: [] };
+        let etiquetasCuadrante = { parque: [], inspector: [], subinspector: [], jd: [], resto: [], cu: [], umsi: [] };
         let cuadrantes = [];
         let editCuadranteId = '';
         let cuadMultiSeleccionados = { parque: [], inspector: [], subinspector: [] };
@@ -1346,7 +1300,9 @@
                 inspector: Array.isArray(ec.inspector) ? ec.inspector : [],
                 subinspector: Array.isArray(ec.subinspector) ? ec.subinspector : [],
                 jd: Array.isArray(ec.jd) ? ec.jd : [],
-                resto: Array.isArray(ec.resto) ? ec.resto : []
+                resto: Array.isArray(ec.resto) ? ec.resto : [],
+                cu: Array.isArray(ec.cu) ? ec.cu : [],
+                umsi: Array.isArray(ec.umsi) ? ec.umsi : []
             };
             const s1 = leer(STORAGE_SALIDA1_ROLES, {});
             Object.keys(SALIDA1_LABELS).forEach(k => { salida1Roles[k] = Array.isArray(s1[k]) ? s1[k] : []; });
@@ -1530,7 +1486,11 @@
             cont.innerHTML = ordenados.map(c => {
                 const celdas = CONFIG_CUADRANTE
                     .filter(item => c.puestos && c.puestos[item.id])
-                    .map(item => `<div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs"><span class="font-bold text-slate-600">${item.label}:</span> ${escaparHTML(c.puestos[item.id])}</div>`)
+                    .map(item => {
+                        const nombres = normalizarListaCuad(c.puestos[item.id]);
+                        const nombresHtml = nombres.map(nom => `<span data-cuad-grupo="${item.grupo}" data-cuad-nombre="${escaparHTML(nom)}" title="Clic derecho (o mantener pulsado) para editar o eliminar" class="cursor-pointer hover:underline decoration-slate-400 underline-offset-2">${escaparHTML(nom)}</span>`).join(', ');
+                        return `<div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs"><span class="font-bold text-slate-600">${item.label}:</span> ${nombresHtml}</div>`;
+                    })
                     .join('');
                 return `
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-2.5">
@@ -1546,173 +1506,23 @@
                     ${renderizarVinculosFecha(c.fecha, 'cuadrante')}
                 </div>`;
             }).join('');
-        }
 
-        // --- FUNCIONES DE SALIDAS ---
-        function toggleSalida(n) {
-            const cont = document.getElementById('contenido-salida-' + n);
-            const txt = document.getElementById('texto-toggle-s' + n);
-            const ico = document.getElementById('icono-toggle-s' + n);
-            if (!cont) return;
-            const oculto = cont.classList.toggle('hidden');
-            if (txt) txt.textContent = oculto ? 'Desplegar' : 'Ocultar';
-            if (ico) ico.classList.toggle('rotate-180', !oculto);
-        }
-
-        function agregarMandoSalida(tipo) {
-            const input = document.getElementById('sal-' + tipo);
-            if (!input) return;
-            const val = input.value.trim();
-            if (!val) return;
-            if (!Array.isArray(etiquetasCuadrante[tipo])) etiquetasCuadrante[tipo] = [];
-            if (!etiquetasCuadrante[tipo].includes(val)) {
-                etiquetasCuadrante[tipo].push(val);
-                actualizarDatalistsCuadrante();
-                guardarEnStorage();
-            }
-            mostrarToast(`«${val}» listo en ${tipo}`);
-        }
-
-        function agregarRolSalidaRapido(n, rol) {
-            const input = document.getElementById(`s${n}-${rol}`);
-            if (!input) return;
-            const val = input.value.trim();
-            if (!val) return;
-            const grupo = rol === 'jefe' ? 'jd' : 'resto';
-            if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
-            if (!etiquetasCuadrante[grupo].includes(val)) {
-                etiquetasCuadrante[grupo].push(val);
-                actualizarDatalistsCuadrante();
-                guardarEnStorage();
-            }
-            mostrarToast(`«${val}» añadido a S${n}`);
-        }
-
-        function leerBloqueSalidaForm(n) {
-            const roles = ['jefe', 'conductor', 'b1', 'b2', 'b3', 'conductor2', 'ae'];
-            const res = {};
-            roles.forEach(r => {
-                const val = (document.getElementById(`s${n}-${r}`)?.value || '').trim();
-                res[r] = val ? val.split(',').map(x => x.trim()).filter(Boolean) : [];
-            });
-            return res;
-        }
-
-        function guardarSalida(event) {
-            event.preventDefault();
-            if (!etiquetasSeleccionadas.size) {
-                const err = document.getElementById('etiquetas-error');
-                if (err) err.classList.remove('hidden');
-                return mostrarToast('Selecciona al menos un tipo de salida');
-            }
-            const editId = document.getElementById('edit-id')?.value || '';
-            const fecha = document.getElementById('fecha')?.value || fechaHoyISO();
-            const hora = document.getElementById('hora')?.value || '00:00';
-            const guardia = document.getElementById('guardia')?.value || 'Guardia A';
-            const zona = (document.getElementById('zona')?.value || '').trim();
-            const requiereTecnica = document.getElementById('requiere-tecnica')?.value || 'No';
-            const notas = (document.getElementById('notas')?.value || '').trim();
-
-            const parqueVal = (document.getElementById('sal-parque')?.value || '').trim();
-            const inspVal = (document.getElementById('sal-inspector')?.value || '').trim();
-            const subVal = (document.getElementById('sal-subinspector')?.value || '').trim();
-
-            const nueva = {
-                id: editId || ('sal-' + Date.now()),
-                fecha,
-                hora,
-                nocturna: esSalidaNocturna(hora),
-                guardia,
-                parques: parqueVal ? parqueVal.split(',').map(x => x.trim()).filter(Boolean) : [],
-                inspectores: inspVal ? inspVal.split(',').map(x => x.trim()).filter(Boolean) : [],
-                subinspectores: subVal ? subVal.split(',').map(x => x.trim()).filter(Boolean) : [],
-                salida1: leerBloqueSalidaForm(1),
-                salida2: leerBloqueSalidaForm(2),
-                salida3: leerBloqueSalidaForm(3),
-                zona,
-                etiquetas: Array.from(etiquetasSeleccionadas),
-                requiereTecnica,
-                tecnicas: requiereTecnica === 'Sí' ? Array.from(tecnicasSeleccionadas) : [],
-                vehiculos: Array.from(vehiculosSeleccionados),
-                herramientas: Array.from(herramientasSeleccionadas),
-                notas
-            };
-
-            if (editId) {
-                const idx = salidas.findIndex(s => s.id === editId);
-                if (idx !== -1) salidas[idx] = nueva;
-                mostrarToast('Salida actualizada');
-            } else {
-                salidas.push(nueva);
-                mostrarToast('Salida guardada');
-            }
-
-            guardarEnStorage();
-            limpiarFormulario();
-            renderizarHistorial();
-            renderizarVistaPreviaInforme();
-            if (autodescargaJSON) exportarJSON();
-        }
-
-        function limpiarFormulario() {
-            const form = document.getElementById('form-salida');
-            if (form) form.reset();
-            document.getElementById('edit-id').value = '';
-            document.getElementById('form-titulo').textContent = 'Registrar nueva salida';
-            document.getElementById('btn-cancelar-edicion').classList.add('hidden');
-            etiquetasSeleccionadas.clear();
-            tecnicasSeleccionadas.clear();
-            vehiculosSeleccionados.clear();
-            herramientasSeleccionadas.clear();
-            establecerFechaHoraActual();
-            actualizarVisibilidadTecnica();
-            renderizarTodoFormulario();
-        }
-
-        function cancelarEdicion() {
-            limpiarFormulario();
-            mostrarToast('Edición cancelada');
-        }
-
-        function editarSalida(id) {
-            const s = salidas.find(x => x.id === id);
-            if (!s) return;
-            cambiarPestana('nueva');
-            document.getElementById('edit-id').value = s.id;
-            document.getElementById('form-titulo').textContent = 'Editar salida';
-            document.getElementById('btn-cancelar-edicion').classList.remove('hidden');
-            document.getElementById('fecha').value = s.fecha || fechaHoyISO();
-            document.getElementById('hora').value = s.hora || '';
-            document.getElementById('guardia').value = s.guardia || 'Guardia A';
-            document.getElementById('sal-parque').value = (s.parques || []).join(', ');
-            document.getElementById('sal-inspector').value = (s.inspectores || []).join(', ');
-            document.getElementById('sal-subinspector').value = (s.subinspectores || []).join(', ');
-            [1, 2, 3].forEach(n => {
-                const sal = s['salida' + n] || {};
-                ['jefe', 'conductor', 'b1', 'b2', 'b3', 'conductor2', 'ae'].forEach(r => {
-                    const el = document.getElementById(`s${n}-${r}`);
-                    if (el) el.value = Array.isArray(sal[r]) ? sal[r].join(', ') : '';
+            cont.querySelectorAll('[data-cuad-nombre]').forEach(el => {
+                const grupo = el.dataset.cuadGrupo;
+                const nombre = el.dataset.cuadNombre;
+                let pressTimer = null;
+                el.addEventListener('touchstart', () => {
+                    pressTimer = setTimeout(() => {
+                        abrirModalOpcionesChip(nombre, (n) => editarEtiquetaCuadrante(grupo, n), (n) => eliminarEtiquetaCuadrante(grupo, n));
+                    }, 550);
+                }, { passive: true });
+                el.addEventListener('touchend', () => clearTimeout(pressTimer));
+                el.addEventListener('touchmove', () => clearTimeout(pressTimer));
+                el.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    abrirModalOpcionesChip(nombre, (n) => editarEtiquetaCuadrante(grupo, n), (n) => eliminarEtiquetaCuadrante(grupo, n));
                 });
-            });
-            document.getElementById('zona').value = s.zona || '';
-            document.getElementById('requiere-tecnica').value = s.requiereTecnica || 'No';
-            document.getElementById('notas').value = s.notas || '';
-            etiquetasSeleccionadas = new Set(s.etiquetas || []);
-            tecnicasSeleccionadas = new Set(s.tecnicas || []);
-            vehiculosSeleccionados = new Set(s.vehiculos || []);
-            herramientasSeleccionadas = new Set(s.herramientas || []);
-            actualizarVisibilidadTecnica();
-            renderizarTodoFormulario();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function eliminarSalida(id) {
-            abrirModal('Eliminar salida', '¿Seguro que quieres borrar esta salida?', () => {
-                salidas = salidas.filter(s => s.id !== id);
-                guardarEnStorage();
-                renderizarHistorial();
-                renderizarVistaPreviaInforme();
-                mostrarToast('Salida eliminada');
             });
         }
 
@@ -2264,6 +2074,16 @@
             bloque.classList.toggle('hidden', sel.value !== 'Sí');
         }
 
+        function toggleSalida(n) {
+            const cont = document.getElementById(`contenido-salida-${n}`);
+            const txt = document.getElementById(`texto-toggle-s${n}`);
+            const ico = document.getElementById(`icono-toggle-s${n}`);
+            if (!cont) return;
+            const oculta = cont.classList.toggle('hidden');
+            if (txt) txt.textContent = oculta ? 'Desplegar' : 'Ocultar';
+            if (ico) ico.classList.toggle('rotate-180', !oculta);
+        }
+
         function normalizarListaCuad(val) {
             if (Array.isArray(val)) return val.map(v => String(v || '').trim()).filter(Boolean);
             if (typeof val === 'string') return val.split(',').map(v => v.trim()).filter(Boolean);
@@ -2271,7 +2091,7 @@
         }
 
         function actualizarDatalistsCuadrante() {
-            const grupos = ['parque', 'inspector', 'subinspector', 'jd', 'resto'];
+            const grupos = ['parque', 'inspector', 'subinspector', 'jd', 'resto', 'cu', 'umsi'];
             grupos.forEach(g => {
                 const dl = document.getElementById('dl-cuad-' + g);
                 if (!dl) return;
@@ -2298,11 +2118,36 @@
             const cont = document.getElementById('chips-cuad-' + id);
             if (!cont) return;
             const lista = cuadMultiSeleccionados[id] || [];
-            cont.innerHTML = lista.map((v, idx) => `
-                <span class="inline-flex items-center gap-1 bg-slate-800 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
-                    ${escaparHTML(v)}
-                    <button type="button" onclick="quitarChipCuadranteMulti('${id}', ${idx})" class="hover:text-red-300 font-bold leading-none">&times;</button>
-                </span>`).join('');
+            const cfg = CONFIG_CUADRANTE.find(item => item.id === id);
+            const grupo = cfg ? cfg.grupo : id;
+            cont.innerHTML = '';
+            lista.forEach((v, idx) => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1 bg-slate-800 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full cursor-pointer select-none';
+                chip.title = 'Clic derecho (o mantener pulsado) para editar o eliminar';
+                chip.innerHTML = `<span>${escaparHTML(v)}</span><button type="button" class="hover:text-red-300 font-bold leading-none">&times;</button>`;
+
+                let pressTimer = null;
+                chip.addEventListener('touchstart', (e) => {
+                    if (e.target.tagName === 'BUTTON') return;
+                    pressTimer = setTimeout(() => {
+                        abrirModalOpcionesChip(v, (n) => editarEtiquetaCuadrante(grupo, n), (n) => eliminarEtiquetaCuadrante(grupo, n));
+                    }, 550);
+                }, { passive: true });
+                chip.addEventListener('touchend', () => clearTimeout(pressTimer));
+                chip.addEventListener('touchmove', () => clearTimeout(pressTimer));
+                chip.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    abrirModalOpcionesChip(v, (n) => editarEtiquetaCuadrante(grupo, n), (n) => eliminarEtiquetaCuadrante(grupo, n));
+                });
+
+                chip.querySelector('button').onclick = (e) => {
+                    e.stopPropagation();
+                    quitarChipCuadranteMulti(id, idx);
+                };
+                cont.appendChild(chip);
+            });
         }
 
         function quitarChipCuadranteMulti(id, idx) {
@@ -2330,6 +2175,22 @@
             guardarCampoCuadrante(id, cuadMultiSeleccionados[id].join(', '));
         }
 
+        function agregarEtiquetaPuestoCuadrante(id, grupo) {
+            const el = document.getElementById('cuad-' + id);
+            if (!el) return;
+            const v = el.value.trim();
+            if (!v) return mostrarToast('Escribe un nombre para añadir');
+            if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
+            const yaExistia = etiquetasCuadrante[grupo].includes(v);
+            if (!yaExistia) {
+                etiquetasCuadrante[grupo].push(v);
+                localStorage.setItem(STORAGE_CUADRANTE_ETIQUETAS, JSON.stringify(etiquetasCuadrante));
+                actualizarDatalistsCuadrante();
+            }
+            guardarCampoCuadrante(id, v);
+            mostrarToast(yaExistia ? `«${v}» ya estaba en la lista` : `«${v}» añadido a la lista`);
+        }
+
         function renderizarGridCuadrante() {
             const grid = document.getElementById('cuadrante-grid');
             if (!grid) return;
@@ -2338,15 +2199,30 @@
                     <label for="cuad-${item.id}" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold ${item.badge}">${item.label}</label>
                     ${item.multi ? `
                         <div class="flex gap-1.5">
-                            <input type="text" id="cuad-${item.id}" list="dl-cuad-${item.grupo}" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarChipCuadranteMulti('${item.id}','${item.grupo}');}" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-red-500 outline-none">
+                            <input type="text" id="cuad-${item.id}" data-custom-cuad="${item.grupo}" data-cuad-multi="${item.id}" autocomplete="off" placeholder="Seleccionar o añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();agregarChipCuadranteMulti('${item.id}','${item.grupo}');}" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-red-500 outline-none">
                             <button type="button" onclick="agregarChipCuadranteMulti('${item.id}','${item.grupo}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">+</button>
                         </div>
                         <div id="chips-cuad-${item.id}" class="flex flex-wrap gap-1"></div>
                     ` : `
-                        <input type="text" id="cuad-${item.id}" list="dl-cuad-${item.grupo}" oninput="guardarCampoCuadrante('${item.id}', this.value)" placeholder="Seleccionar o escribir..." class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-red-500 outline-none">
+                        <div class="flex gap-1.5">
+                            <input type="text" id="cuad-${item.id}" data-custom-cuad="${item.grupo}" autocomplete="off" oninput="guardarCampoCuadrante('${item.id}', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarEtiquetaPuestoCuadrante('${item.id}','${item.grupo}');}" placeholder="Seleccionar o escribir..." class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-red-500 outline-none">
+                            <button type="button" onclick="agregarEtiquetaPuestoCuadrante('${item.id}','${item.grupo}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">+</button>
+                        </div>
                     `}
                 </div>`).join('');
+            grid.querySelectorAll('input[data-custom-cuad]:not([data-cuad-multi])').forEach(inp => {
+                const grupo = inp.dataset.customCuad;
+                inp.addEventListener('contextmenu', (e) => {
+                    const val = inp.value.trim();
+                    if (!val) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    cerrarDropdownCustom();
+                    abrirModalOpcionesChip(val, (n) => editarEtiquetaCuadrante(grupo, n), (n) => eliminarEtiquetaCuadrante(grupo, n));
+                });
+            });
             actualizarDatalistsCuadrante();
+            if (typeof vincularDropdownsPersonalizados === 'function') vincularDropdownsPersonalizados();
         }
 
         function cargarCuadranteCampos() {
@@ -2383,202 +2259,224 @@
             const cont = document.getElementById(contId);
             if (!cont) return;
             const setSel = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
-            const lista = Array.from(setSel);
-            cont.innerHTML = lista.map(h => `
-                <span class="inline-flex items-center gap-1.5 bg-slate-800 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
-                    <span>${escaparHTML(h)}</span>
-                    <button type="button" onclick="seleccionarHerramientaDesplegable('${origen}', '${escaparHTML(h).replace(/'/g, "\\'")}')" class="hover:text-red-300 font-bold leading-none">&times;</button>
-                </span>`).join('');
-        }
-
-        function seleccionarHerramientaDesplegable(origen, nombre) {
-            if (!nombre) return;
-            const setSel = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
-            if (setSel.has(nombre)) {
-                setSel.delete(nombre);
-            } else {
-                setSel.add(nombre);
-            }
-            renderizarChipsHerramientas(origen);
-        }
-
-        function agregarHerramientaRapida(origen = 'salida') {
-            const inputId = origen === 'practica' ? 'input-herramienta-practica' : 'input-herramienta-salida';
-            const input = document.getElementById(inputId);
-            if (!input) return;
-            const val = input.value.trim();
-            if (!val) {
-                mostrarToast('Escribe el nombre de la herramienta');
-                return;
-            }
-            const existente = herramientas.find(h => h.toLowerCase() === val.toLowerCase());
-            const nombreFinal = existente || val;
-            if (!existente) {
-                herramientas.push(nombreFinal);
-                guardarEnStorage();
-            }
-            const setSel = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
-            setSel.add(nombreFinal);
-            input.value = '';
-            renderizarChipsHerramientas(origen);
-            cerrarDropdownCustom();
-            mostrarToast(existente ? `«${nombreFinal}» seleccionada` : `Herramienta «${nombreFinal}» añadida`);
-        }
-
-        function abrirModalOpcionesChip(nombre, onEditar, onEliminar) {
-            const modal = document.getElementById('modal-opciones-chip');
-            const titulo = document.getElementById('modal-opciones-titulo');
-            const btnEditar = document.getElementById('btn-opcion-editar-chip');
-            const btnEliminar = document.getElementById('btn-opcion-eliminar-chip');
-            if (!modal || !titulo || !btnEditar || !btnEliminar) return;
-            titulo.textContent = nombre;
-            btnEditar.onclick = () => {
-                cerrarModalOpcionesChip();
-                if (typeof onEditar === 'function') onEditar(nombre);
-            };
-            btnEliminar.onclick = () => {
-                cerrarModalOpcionesChip();
-                if (typeof onEliminar === 'function') onEliminar(nombre);
-            };
-            modal.classList.remove('hidden');
-        }
-
-        function cerrarModalOpcionesChip() {
-            const modal = document.getElementById('modal-opciones-chip');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        function abrirModalEditarChip(tituloTexto, valorActual, onGuardar) {
-            const modal = document.getElementById('modal-editar-chip');
-            const titulo = document.getElementById('modal-editar-titulo');
-            const input = document.getElementById('modal-editar-input');
-            const btnGuardar = document.getElementById('modal-editar-btn-guardar');
-            if (!modal || !titulo || !input || !btnGuardar) return;
-            titulo.textContent = tituloTexto;
-            input.value = valorActual || '';
-            accionGuardarEdicionChip = onGuardar;
-            btnGuardar.onclick = () => {
-                const nuevo = input.value.trim();
-                if (!nuevo) return mostrarToast('El nombre no puede estar vacío');
-                if (typeof accionGuardarEdicionChip === 'function') accionGuardarEdicionChip(nuevo);
-                cerrarModalEditar();
-            };
-            input.onkeydown = (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    btnGuardar.click();
-                }
-            };
-            modal.classList.remove('hidden');
-            setTimeout(() => { input.focus(); input.select(); }, 50);
-        }
-
-        function cerrarModalEditar() {
-            const modal = document.getElementById('modal-editar-chip');
-            if (modal) modal.classList.add('hidden');
-            accionGuardarEdicionChip = null;
-        }
-
-        function editarHerramienta(nombreAntiguo) {
-            cerrarDropdownCustom();
-            abrirModalEditarChip('Editar herramienta', nombreAntiguo, (nuevoNombre) => {
-                if (nuevoNombre === nombreAntiguo) return;
-                herramientas = Array.from(new Set(herramientas.map(h => h === nombreAntiguo ? nuevoNombre : h)));
-                if (herramientasSeleccionadas.has(nombreAntiguo)) {
-                    herramientasSeleccionadas.delete(nombreAntiguo);
-                    herramientasSeleccionadas.add(nuevoNombre);
-                }
-                if (practicaHerramientasSeleccionadas.has(nombreAntiguo)) {
-                    practicaHerramientasSeleccionadas.delete(nombreAntiguo);
-                    practicaHerramientasSeleccionadas.add(nuevoNombre);
-                }
-                salidas.forEach(s => {
-                    if (Array.isArray(s.herramientas) && s.herramientas.includes(nombreAntiguo)) {
-                        s.herramientas = Array.from(new Set(s.herramientas.map(h => h === nombreAntiguo ? nuevoNombre : h)));
-                    }
-                });
-                practicas.forEach(p => {
-                    if (Array.isArray(p.herramientas) && p.herramientas.includes(nombreAntiguo)) {
-                        p.herramientas = Array.from(new Set(p.herramientas.map(h => h === nombreAntiguo ? nuevoNombre : h)));
-                    }
-                });
-                guardarEnStorage();
-                renderizarChipsHerramientas('salida');
-                renderizarChipsHerramientas('practica');
-                mostrarToast(`Herramienta renombrada a «${nuevoNombre}»`);
+            cont.innerHTML = '';
+            Array.from(setSel).forEach(h => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1.5 bg-slate-800 text-white text-xs font-semibold px-3 py-1 rounded-full';
+                chip.innerHTML = `${escaparHTML(h)} <button type="button" class="hover:text-red-300 font-bold leading-none">&times;</button>`;
+                chip.querySelector('button').onclick = () => {
+                    setSel.delete(h);
+                    renderizarChipsHerramientas(origen);
+                };
+                cont.appendChild(chip);
             });
         }
 
-        function eliminarHerramienta(nombre) {
+        function editarEtiquetaCuadrante(grupo, nombreAntiguo) {
             cerrarDropdownCustom();
-            abrirModal('Eliminar herramienta', `¿Eliminar «${nombre}» de la lista de herramientas? (No se borrarán las salidas ya guardadas)`, () => {
-                herramientas = herramientas.filter(h => h !== nombre);
-                herramientasSeleccionadas.delete(nombre);
-                practicaHerramientasSeleccionadas.delete(nombre);
+            const nombresGrupo = {
+                parque: 'parque',
+                inspector: 'inspector',
+                subinspector: 'subinspector',
+                jd: 'jefe de dotación',
+                resto: 'personal',
+                cu: 'CU',
+                umsi: 'UMSI'
+            };
+            abrirModalEditarChip(`Editar ${nombresGrupo[grupo] || 'nombre'}`, nombreAntiguo, (nuevoNombre) => {
+                if (nuevoNombre === nombreAntiguo) return;
+                if (Array.isArray(etiquetasCuadrante[grupo])) {
+                    etiquetasCuadrante[grupo] = Array.from(new Set(etiquetasCuadrante[grupo].map(x => x === nombreAntiguo ? nuevoNombre : x)));
+                }
+                // Actualizar en cuadrantes guardados
+                cuadrantes.forEach(c => {
+                    if (!c.puestos) return;
+                    CONFIG_CUADRANTE.filter(item => item.grupo === grupo).forEach(item => {
+                        if (!c.puestos[item.id]) return;
+                        const lista = normalizarListaCuad(c.puestos[item.id]);
+                        if (lista.includes(nombreAntiguo)) {
+                            c.puestos[item.id] = Array.from(new Set(lista.map(x => x === nombreAntiguo ? nuevoNombre : x))).join(', ');
+                        }
+                    });
+                });
+                // Actualizar chips multi seleccionados en el formulario de cuadrante
+                ['parque', 'inspector', 'subinspector'].forEach(id => {
+                    if (grupo === id && Array.isArray(cuadMultiSeleccionados[id]) && cuadMultiSeleccionados[id].includes(nombreAntiguo)) {
+                        cuadMultiSeleccionados[id] = Array.from(new Set(cuadMultiSeleccionados[id].map(x => x === nombreAntiguo ? nuevoNombre : x)));
+                        renderizarChipsCuadranteMulti(id);
+                    }
+                });
+                // Actualizar inputs visibles en cuadrante y salidas
+                document.querySelectorAll(`input[data-custom-cuad="${grupo}"]`).forEach(inp => {
+                    const lista = normalizarListaCuad(inp.value);
+                    if (lista.includes(nombreAntiguo)) {
+                        inp.value = Array.from(new Set(lista.map(x => x === nombreAntiguo ? nuevoNombre : x))).join(', ');
+                    }
+                });
+                // Actualizar en salidas guardadas
+                salidas.forEach(s => {
+                    if (grupo === 'parque' && Array.isArray(s.parques)) s.parques = Array.from(new Set(s.parques.map(x => x === nombreAntiguo ? nuevoNombre : x)));
+                    if (grupo === 'inspector' && Array.isArray(s.inspectores)) s.inspectores = Array.from(new Set(s.inspectores.map(x => x === nombreAntiguo ? nuevoNombre : x)));
+                    if (grupo === 'subinspector' && Array.isArray(s.subinspectores)) s.subinspectores = Array.from(new Set(s.subinspectores.map(x => x === nombreAntiguo ? nuevoNombre : x)));
+                    [1, 2, 3].forEach(n => {
+                        const sal = s[`salida${n}`];
+                        if (!sal) return;
+                        Object.keys(sal).forEach(k => {
+                            const gRol = k === 'jefe' ? 'jd' : (k === 'cu' ? 'cu' : (k === 'umsi' ? 'umsi' : 'resto'));
+                            if (gRol === grupo && Array.isArray(sal[k])) {
+                                sal[k] = Array.from(new Set(sal[k].map(x => x === nombreAntiguo ? nuevoNombre : x)));
+                            }
+                        });
+                    });
+                });
                 guardarEnStorage();
-                renderizarChipsHerramientas('salida');
-                renderizarChipsHerramientas('practica');
-                mostrarToast(`Herramienta «${nombre}» eliminada`);
+                actualizarDatalistsCuadrante();
+                renderizarListaCuadrantes();
+                renderizarHistorial();
+                mostrarToast(`«${nombreAntiguo}» renombrado a «${nuevoNombre}»`);
+            });
+        }
+
+        function eliminarEtiquetaCuadrante(grupo, nombre) {
+            cerrarDropdownCustom();
+            abrirModal('Eliminar etiqueta', `¿Eliminar «${nombre}» de la lista? (No se borrará de los registros ya guardados)`, () => {
+                if (Array.isArray(etiquetasCuadrante[grupo])) {
+                    etiquetasCuadrante[grupo] = etiquetasCuadrante[grupo].filter(x => x !== nombre);
+                }
+                guardarEnStorage();
+                actualizarDatalistsCuadrante();
+                mostrarToast(`«${nombre}» eliminado`);
             });
         }
 
         function vincularDropdownsPersonalizados() {
-            const inputs = document.querySelectorAll('input[data-custom-herramienta]');
+            const inputs = document.querySelectorAll('input[data-custom-herramienta], input[data-custom-cuad]');
             const panel = document.getElementById('dd-custom-panel');
             const listaEl = document.getElementById('dd-custom-lista');
             if (!panel || !listaEl) return;
 
             const renderizarOpciones = (input) => {
-                const origen = input.dataset.customHerramienta || 'salida';
-                const setSel = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
+                const esCuad = Boolean(input.dataset.customCuad);
                 const filtro = (input.value || '').trim().toLowerCase();
-                const items = [...new Set(herramientas || [])]
-                    .sort((a, b) => a.localeCompare(b, 'es'))
-                    .filter(h => !filtro || h.toLowerCase().includes(filtro));
+
+                let items = [];
+                if (esCuad) {
+                    const grupo = input.dataset.customCuad;
+                    items = [...new Set(etiquetasCuadrante[grupo] || [])]
+                        .filter(Boolean)
+                        .sort((a, b) => a.localeCompare(b, 'es'))
+                        .filter(x => !filtro || x.toLowerCase().includes(filtro));
+                } else {
+                    items = [...new Set(herramientas || [])]
+                        .filter(Boolean)
+                        .sort((a, b) => a.localeCompare(b, 'es'))
+                        .filter(h => !filtro || h.toLowerCase().includes(filtro));
+                }
 
                 listaEl.innerHTML = '';
                 if (!items.length) {
-                    listaEl.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-slate-400">No hay coincidencias. Pulsa «+ Añadir» para crearla.</div>';
+                    listaEl.innerHTML = '<div class="px-3.5 py-2.5 text-xs text-slate-400">No hay coincidencias. Escribe y pulsa «+» para añadir.</div>';
                     return;
                 }
 
-                items.forEach(h => {
+                items.forEach(item => {
                     const fila = document.createElement('div');
                     fila.className = 'flex items-center justify-between gap-2 px-3 py-2 hover:bg-slate-50 transition';
 
                     const btnSel = document.createElement('button');
                     btnSel.type = 'button';
                     btnSel.className = 'flex-1 text-left text-xs font-semibold text-slate-800 flex items-center gap-2 py-0.5 select-none';
-                    const marcada = setSel.has(h);
-                    btnSel.innerHTML = `<span class="w-4 text-center ${marcada ? 'text-emerald-600' : 'text-slate-300'}">${marcada ? '✓' : '•'}</span><span>${escaparHTML(h)}</span>`;
 
-                    let pressTimer = null;
-                    let pulsacionLargaActivada = false;
+                    if (esCuad) {
+                        const grupo = input.dataset.customCuad;
+                        const multiId = input.dataset.cuadMulti;
+                        const marcada = multiId
+                            ? (cuadMultiSeleccionados[multiId] || []).includes(item)
+                            : normalizarListaCuad(input.value).includes(item);
+                        btnSel.innerHTML = `<span class="w-4 text-center ${marcada ? 'text-emerald-600' : 'text-slate-300'}">${marcada ? '✓' : '•'}</span><span>${escaparHTML(item)}</span>`;
 
-                    btnSel.addEventListener('touchstart', () => {
-                        pulsacionLargaActivada = false;
-                        pressTimer = setTimeout(() => {
-                            pulsacionLargaActivada = true;
-                            abrirModalOpcionesChip(h, editarHerramienta, eliminarHerramienta);
-                        }, 550);
-                    }, { passive: true });
-                    btnSel.addEventListener('touchend', () => { clearTimeout(pressTimer); });
-                    btnSel.addEventListener('touchmove', () => { clearTimeout(pressTimer); });
-                    btnSel.addEventListener('touchcancel', () => { clearTimeout(pressTimer); });
+                        let pressTimer = null;
+                        let pulsacionLargaActivada = false;
+                        btnSel.addEventListener('touchstart', () => {
+                            pulsacionLargaActivada = false;
+                            pressTimer = setTimeout(() => {
+                                pulsacionLargaActivada = true;
+                                abrirModalOpcionesChip(item, (n) => editarEtiquetaCuadrante(grupo, n), (n) => eliminarEtiquetaCuadrante(grupo, n));
+                            }, 550);
+                        }, { passive: true });
+                        btnSel.addEventListener('touchend', () => clearTimeout(pressTimer));
+                        btnSel.addEventListener('touchmove', () => clearTimeout(pressTimer));
+                        btnSel.addEventListener('touchcancel', () => clearTimeout(pressTimer));
 
-                    btnSel.addEventListener('contextmenu', (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        abrirModalOpcionesChip(h, editarHerramienta, eliminarHerramienta);
-                    });
+                        btnSel.addEventListener('contextmenu', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            cerrarDropdownCustom();
+                            abrirModalOpcionesChip(item, (n) => editarEtiquetaCuadrante(grupo, n), (n) => eliminarEtiquetaCuadrante(grupo, n));
+                        });
+                        fila.addEventListener('contextmenu', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            cerrarDropdownCustom();
+                            abrirModalOpcionesChip(item, (n) => editarEtiquetaCuadrante(grupo, n), (n) => eliminarEtiquetaCuadrante(grupo, n));
+                        });
 
-                    btnSel.onmousedown = (e) => {
-                        if (e.button !== 0 || pulsacionLargaActivada) return;
-                        e.preventDefault();
-                        seleccionarHerramientaDesplegable(origen, h);
-                        input.value = '';
-                        renderizarOpciones(input);
-                    };
+                        btnSel.onmousedown = (e) => {
+                            if (e.button !== 0 || pulsacionLargaActivada) return;
+                            e.preventDefault();
+                            if (multiId) {
+                                if (!Array.isArray(cuadMultiSeleccionados[multiId])) cuadMultiSeleccionados[multiId] = [];
+                                if (cuadMultiSeleccionados[multiId].includes(item)) {
+                                    cuadMultiSeleccionados[multiId] = cuadMultiSeleccionados[multiId].filter(x => x !== item);
+                                } else {
+                                    cuadMultiSeleccionados[multiId].push(item);
+                                }
+                                input.value = '';
+                                renderizarChipsCuadranteMulti(multiId);
+                                guardarCampoCuadrante(multiId, cuadMultiSeleccionados[multiId].join(', '));
+                                renderizarOpciones(input);
+                            } else {
+                                input.value = item;
+                                if (input.id && input.id.startsWith('cuad-')) {
+                                    guardarCampoCuadrante(input.id.replace('cuad-', ''), item);
+                                }
+                                cerrarDropdownCustom();
+                            }
+                        };
+                    } else {
+                        const origen = input.dataset.customHerramienta || 'salida';
+                        const setSel = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
+                        const marcada = setSel.has(item);
+                        btnSel.innerHTML = `<span class="w-4 text-center ${marcada ? 'text-emerald-600' : 'text-slate-300'}">${marcada ? '✓' : '•'}</span><span>${escaparHTML(item)}</span>`;
+
+                        let pressTimer = null;
+                        let pulsacionLargaActivada = false;
+
+                        btnSel.addEventListener('touchstart', () => {
+                            pulsacionLargaActivada = false;
+                            pressTimer = setTimeout(() => {
+                                pulsacionLargaActivada = true;
+                                abrirModalOpcionesChip(item, editarHerramienta, eliminarHerramienta);
+                            }, 550);
+                        }, { passive: true });
+                        btnSel.addEventListener('touchend', () => { clearTimeout(pressTimer); });
+                        btnSel.addEventListener('touchmove', () => { clearTimeout(pressTimer); });
+                        btnSel.addEventListener('touchcancel', () => { clearTimeout(pressTimer); });
+
+                        btnSel.addEventListener('contextmenu', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            abrirModalOpcionesChip(item, editarHerramienta, eliminarHerramienta);
+                        });
+
+                        btnSel.onmousedown = (e) => {
+                            if (e.button !== 0 || pulsacionLargaActivada) return;
+                            e.preventDefault();
+                            seleccionarHerramientaDesplegable(origen, item);
+                            input.value = '';
+                            renderizarOpciones(input);
+                        };
+                    }
 
                     fila.appendChild(btnSel);
                     listaEl.appendChild(fila);
@@ -2610,7 +2508,7 @@
             if (!window._ddCustomOutsideBound) {
                 window._ddCustomOutsideBound = true;
                 document.addEventListener('mousedown', (e) => {
-                    if (!panel.contains(e.target) && !e.target.closest('input[data-custom-herramienta]')) {
+                    if (!panel.contains(e.target) && !e.target.closest('input[data-custom-herramienta], input[data-custom-cuad]')) {
                         cerrarDropdownCustom();
                     }
                 });
@@ -3384,7 +3282,7 @@
                             });
                         }
                         if (d.etiquetasCuadrante && typeof d.etiquetasCuadrante === 'object') {
-                            ['parque', 'inspector', 'subinspector', 'jd', 'resto'].forEach(k => {
+                            ['parque', 'inspector', 'subinspector', 'jd', 'resto', 'cu', 'umsi'].forEach(k => {
                                 if (Array.isArray(d.etiquetasCuadrante[k])) etiquetasCuadrante[k] = d.etiquetasCuadrante[k];
                             });
                         }
@@ -3872,6 +3770,133 @@
             document.getElementById('modal-confirm').classList.remove('hidden');
         }
         function cerrarModal() { document.getElementById('modal-confirm').classList.add('hidden'); accionModalConfirmar = null; }
+
+        function abrirModalOpcionesChip(nombre, onEditar, onEliminar) {
+            const modal = document.getElementById('modal-opciones-chip');
+            const titulo = document.getElementById('modal-opciones-titulo');
+            const btnEditar = document.getElementById('btn-opcion-editar-chip');
+            const btnEliminar = document.getElementById('btn-opcion-eliminar-chip');
+            if (!modal || !titulo || !btnEditar || !btnEliminar) return;
+            titulo.textContent = nombre;
+            btnEditar.onclick = () => {
+                cerrarModalOpcionesChip();
+                if (typeof onEditar === 'function') onEditar(nombre);
+            };
+            btnEliminar.onclick = () => {
+                cerrarModalOpcionesChip();
+                if (typeof onEliminar === 'function') onEliminar(nombre);
+            };
+            modal.classList.remove('hidden');
+        }
+
+        function cerrarModalOpcionesChip() {
+            const modal = document.getElementById('modal-opciones-chip');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function abrirModalEditarChip(titulo, valorActual, onGuardar) {
+            const modal = document.getElementById('modal-editar-chip');
+            const elTitulo = document.getElementById('modal-editar-titulo');
+            const input = document.getElementById('modal-editar-input');
+            const btnGuardar = document.getElementById('modal-editar-btn-guardar');
+            if (!modal || !elTitulo || !input || !btnGuardar) return;
+            elTitulo.textContent = titulo;
+            input.value = valorActual || '';
+            accionGuardarEdicionChip = onGuardar;
+            btnGuardar.onclick = () => {
+                const nuevo = input.value.trim();
+                if (!nuevo) return mostrarToast('El nombre no puede estar vacío');
+                if (typeof accionGuardarEdicionChip === 'function') accionGuardarEdicionChip(nuevo);
+                cerrarModalEditar();
+            };
+            input.onkeydown = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    btnGuardar.click();
+                } else if (e.key === 'Escape') {
+                    cerrarModalEditar();
+                }
+            };
+            modal.classList.remove('hidden');
+            setTimeout(() => { input.focus(); input.select(); }, 50);
+        }
+
+        function cerrarModalEditar() {
+            const modal = document.getElementById('modal-editar-chip');
+            if (modal) modal.classList.add('hidden');
+            accionGuardarEdicionChip = null;
+        }
+
+        function seleccionarHerramientaDesplegable(origen, nombre) {
+            const setSel = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
+            if (setSel.has(nombre)) setSel.delete(nombre);
+            else setSel.add(nombre);
+            renderizarChipsHerramientas(origen);
+        }
+
+        function agregarHerramientaRapida(origen) {
+            const input = document.getElementById(origen === 'practica' ? 'input-herramienta-practica' : 'input-herramienta-salida');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return mostrarToast('Escribe el nombre de la herramienta');
+            const existente = herramientas.find(h => h.toLowerCase() === val.toLowerCase());
+            const nombreFinal = existente || val;
+            if (!existente) {
+                herramientas.push(nombreFinal);
+                guardarEnStorage();
+            }
+            const setSel = origen === 'practica' ? practicaHerramientasSeleccionadas : herramientasSeleccionadas;
+            setSel.add(nombreFinal);
+            input.value = '';
+            renderizarChipsHerramientas(origen);
+            actualizarSelectEtiquetasFiltro();
+            mostrarToast(existente ? `«${nombreFinal}» seleccionada` : `Herramienta «${nombreFinal}» añadida`);
+        }
+
+        function editarHerramienta(nombreAntiguo) {
+            cerrarDropdownCustom();
+            abrirModalEditarChip('Editar herramienta', nombreAntiguo, (nuevoNombre) => {
+                if (nuevoNombre === nombreAntiguo) return;
+                herramientas = Array.from(new Set(herramientas.map(h => h === nombreAntiguo ? nuevoNombre : h)));
+                if (herramientasSeleccionadas.has(nombreAntiguo)) {
+                    herramientasSeleccionadas.delete(nombreAntiguo);
+                    herramientasSeleccionadas.add(nuevoNombre);
+                }
+                if (practicaHerramientasSeleccionadas.has(nombreAntiguo)) {
+                    practicaHerramientasSeleccionadas.delete(nombreAntiguo);
+                    practicaHerramientasSeleccionadas.add(nuevoNombre);
+                }
+                salidas.forEach(s => {
+                    if (Array.isArray(s.herramientas) && s.herramientas.includes(nombreAntiguo)) {
+                        s.herramientas = Array.from(new Set(s.herramientas.map(h => h === nombreAntiguo ? nuevoNombre : h)));
+                    }
+                });
+                practicas.forEach(p => {
+                    if (Array.isArray(p.herramientas) && p.herramientas.includes(nombreAntiguo)) {
+                        p.herramientas = Array.from(new Set(p.herramientas.map(h => h === nombreAntiguo ? nuevoNombre : h)));
+                    }
+                });
+                guardarEnStorage();
+                renderizarChipsHerramientas('salida');
+                renderizarChipsHerramientas('practica');
+                actualizarSelectEtiquetasFiltro();
+                mostrarToast(`Herramienta renombrada a «${nuevoNombre}»`);
+            });
+        }
+
+        function eliminarHerramienta(nombre) {
+            cerrarDropdownCustom();
+            abrirModal('Eliminar herramienta', `¿Eliminar «${nombre}» de la lista de herramientas?`, () => {
+                herramientas = herramientas.filter(h => h !== nombre);
+                herramientasSeleccionadas.delete(nombre);
+                practicaHerramientasSeleccionadas.delete(nombre);
+                guardarEnStorage();
+                renderizarChipsHerramientas('salida');
+                renderizarChipsHerramientas('practica');
+                actualizarSelectEtiquetasFiltro();
+                mostrarToast(`Herramienta «${nombre}» eliminada`);
+            });
+        }
 
         let toastTimer = null;
         function mostrarToast(msg) {
