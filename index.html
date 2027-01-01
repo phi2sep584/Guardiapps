@@ -1395,6 +1395,674 @@
             }
         }
 
+        // --- FUNCIONES DE CUADRANTE ---
+        function guardarCuadrante() {
+            const fecha = document.getElementById('cuadrante-fecha')?.value || fechaHoyISO();
+            const puestos = {};
+            CONFIG_CUADRANTE.forEach(item => {
+                if (item.multi) {
+                    const lista = Array.isArray(cuadMultiSeleccionados[item.id]) ? cuadMultiSeleccionados[item.id] : [];
+                    if (lista.length) puestos[item.id] = lista.join(', ');
+                } else {
+                    const el = document.getElementById('cuad-' + item.id);
+                    const val = el ? el.value.trim() : '';
+                    if (val) {
+                        puestos[item.id] = val;
+                        if (!Array.isArray(etiquetasCuadrante[item.grupo])) etiquetasCuadrante[item.grupo] = [];
+                        if (!etiquetasCuadrante[item.grupo].includes(val)) {
+                            etiquetasCuadrante[item.grupo].push(val);
+                        }
+                    }
+                }
+            });
+            const diario = (document.getElementById('cuad-diario')?.value || '').trim();
+            if (!Object.keys(puestos).length && !diario) {
+                return mostrarToast('Rellena al menos un puesto o el diario');
+            }
+
+            if (editCuadranteId) {
+                const idx = cuadrantes.findIndex(c => c.id === editCuadranteId);
+                if (idx !== -1) {
+                    cuadrantes[idx] = { ...cuadrantes[idx], fecha, puestos, diario };
+                }
+                editCuadranteId = '';
+                const btnTxt = document.getElementById('btn-guardar-cuadrante-texto');
+                if (btnTxt) btnTxt.textContent = 'Guardar cuadrante';
+                const btnCancel = document.getElementById('btn-cancelar-cuadrante');
+                if (btnCancel) btnCancel.classList.add('hidden');
+                mostrarToast('Cuadrante actualizado');
+            } else {
+                cuadrantes.push({ id: 'cuad-' + Date.now(), fecha, puestos, diario });
+                mostrarToast('Cuadrante guardado');
+            }
+
+            guardarEnStorage();
+            actualizarDatalistsCuadrante();
+            renderizarListaCuadrantes();
+            if (autodescargaJSON) exportarJSON();
+        }
+
+        function limpiarFormularioCuadrante() {
+            CONFIG_CUADRANTE.forEach(item => {
+                const el = document.getElementById('cuad-' + item.id);
+                if (el) el.value = '';
+                if (item.multi) {
+                    cuadMultiSeleccionados[item.id] = [];
+                    renderizarChipsCuadranteMulti(item.id);
+                }
+            });
+            const elDiario = document.getElementById('cuad-diario');
+            if (elDiario) elDiario.value = '';
+            try { localStorage.removeItem(STORAGE_CUADRANTE_CAMPOS); } catch (e) {}
+            editCuadranteId = '';
+            const btnTxt = document.getElementById('btn-guardar-cuadrante-texto');
+            if (btnTxt) btnTxt.textContent = 'Guardar cuadrante';
+            const btnCancel = document.getElementById('btn-cancelar-cuadrante');
+            if (btnCancel) btnCancel.classList.add('hidden');
+        }
+
+        function cancelarEdicionCuadrante() {
+            limpiarFormularioCuadrante();
+            mostrarToast('Edición de cuadrante cancelada');
+        }
+
+        function editarCuadrante(id) {
+            const c = cuadrantes.find(x => x.id === id);
+            if (!c) return;
+            editCuadranteId = id;
+            cambiarPestana('cuadrante');
+            const elF = document.getElementById('cuadrante-fecha');
+            if (elF) elF.value = c.fecha || fechaHoyISO();
+            CONFIG_CUADRANTE.forEach(item => {
+                const el = document.getElementById('cuad-' + item.id);
+                const val = (c.puestos && c.puestos[item.id]) || '';
+                if (item.multi) {
+                    cuadMultiSeleccionados[item.id] = normalizarListaCuad(val);
+                    if (el) el.value = '';
+                    renderizarChipsCuadranteMulti(item.id);
+                } else if (el) {
+                    el.value = val;
+                }
+            });
+            const elDiario = document.getElementById('cuad-diario');
+            if (elDiario) elDiario.value = c.diario || '';
+            const btnTxt = document.getElementById('btn-guardar-cuadrante-texto');
+            if (btnTxt) btnTxt.textContent = 'Actualizar cuadrante';
+            const btnCancel = document.getElementById('btn-cancelar-cuadrante');
+            if (btnCancel) btnCancel.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function eliminarCuadrante(id) {
+            abrirModal('Eliminar cuadrante', '¿Seguro que quieres borrar este cuadrante?', () => {
+                cuadrantes = cuadrantes.filter(c => c.id !== id);
+                guardarEnStorage();
+                renderizarListaCuadrantes();
+                renderizarVistaPreviaInforme();
+                mostrarToast('Cuadrante eliminado');
+            });
+        }
+
+        function renderizarListaCuadrantes() {
+            const cont = document.getElementById('lista-cuadrantes');
+            const cnt = document.getElementById('contador-cuadrantes');
+            if (cnt) cnt.textContent = `${cuadrantes.length} ${cuadrantes.length === 1 ? 'cuadrante' : 'cuadrantes'}`;
+            if (!cont) return;
+            if (!cuadrantes.length) {
+                cont.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-400">No hay cuadrantes guardados todavía.</div>';
+                return;
+            }
+            const ordenados = [...cuadrantes].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+            cont.innerHTML = ordenados.map(c => {
+                const celdas = CONFIG_CUADRANTE
+                    .filter(item => c.puestos && c.puestos[item.id])
+                    .map(item => `<div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs"><span class="font-bold text-slate-600">${item.label}:</span> ${escaparHTML(c.puestos[item.id])}</div>`)
+                    .join('');
+                return `
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                        <span class="text-sm font-extrabold text-slate-900">📅 ${formatearFechaES(c.fecha)}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="editarCuadrante('${c.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">✏️ Editar</button>
+                            <button type="button" onclick="eliminarCuadrante('${c.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">🗑️ Borrar</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${celdas}</div>
+                    ${c.diario ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-600 whitespace-pre-line"><strong class="text-slate-800">Diario:</strong> ${escaparHTML(c.diario)}</div>` : ''}
+                    ${renderizarVinculosFecha(c.fecha, 'cuadrante')}
+                </div>`;
+            }).join('');
+        }
+
+        // --- FUNCIONES DE SALIDAS ---
+        function toggleSalida(n) {
+            const cont = document.getElementById('contenido-salida-' + n);
+            const txt = document.getElementById('texto-toggle-s' + n);
+            const ico = document.getElementById('icono-toggle-s' + n);
+            if (!cont) return;
+            const oculto = cont.classList.toggle('hidden');
+            if (txt) txt.textContent = oculto ? 'Desplegar' : 'Ocultar';
+            if (ico) ico.classList.toggle('rotate-180', !oculto);
+        }
+
+        function agregarMandoSalida(tipo) {
+            const input = document.getElementById('sal-' + tipo);
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return;
+            if (!Array.isArray(etiquetasCuadrante[tipo])) etiquetasCuadrante[tipo] = [];
+            if (!etiquetasCuadrante[tipo].includes(val)) {
+                etiquetasCuadrante[tipo].push(val);
+                actualizarDatalistsCuadrante();
+                guardarEnStorage();
+            }
+            mostrarToast(`«${val}» listo en ${tipo}`);
+        }
+
+        function agregarRolSalidaRapido(n, rol) {
+            const input = document.getElementById(`s${n}-${rol}`);
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return;
+            const grupo = rol === 'jefe' ? 'jd' : 'resto';
+            if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
+            if (!etiquetasCuadrante[grupo].includes(val)) {
+                etiquetasCuadrante[grupo].push(val);
+                actualizarDatalistsCuadrante();
+                guardarEnStorage();
+            }
+            mostrarToast(`«${val}» añadido a S${n}`);
+        }
+
+        function leerBloqueSalidaForm(n) {
+            const roles = ['jefe', 'conductor', 'b1', 'b2', 'b3', 'conductor2', 'ae'];
+            const res = {};
+            roles.forEach(r => {
+                const val = (document.getElementById(`s${n}-${r}`)?.value || '').trim();
+                res[r] = val ? val.split(',').map(x => x.trim()).filter(Boolean) : [];
+            });
+            return res;
+        }
+
+        function guardarSalida(event) {
+            event.preventDefault();
+            if (!etiquetasSeleccionadas.size) {
+                const err = document.getElementById('etiquetas-error');
+                if (err) err.classList.remove('hidden');
+                return mostrarToast('Selecciona al menos un tipo de salida');
+            }
+            const editId = document.getElementById('edit-id')?.value || '';
+            const fecha = document.getElementById('fecha')?.value || fechaHoyISO();
+            const hora = document.getElementById('hora')?.value || '00:00';
+            const guardia = document.getElementById('guardia')?.value || 'Guardia A';
+            const zona = (document.getElementById('zona')?.value || '').trim();
+            const requiereTecnica = document.getElementById('requiere-tecnica')?.value || 'No';
+            const notas = (document.getElementById('notas')?.value || '').trim();
+
+            const parqueVal = (document.getElementById('sal-parque')?.value || '').trim();
+            const inspVal = (document.getElementById('sal-inspector')?.value || '').trim();
+            const subVal = (document.getElementById('sal-subinspector')?.value || '').trim();
+
+            const nueva = {
+                id: editId || ('sal-' + Date.now()),
+                fecha,
+                hora,
+                nocturna: esSalidaNocturna(hora),
+                guardia,
+                parques: parqueVal ? parqueVal.split(',').map(x => x.trim()).filter(Boolean) : [],
+                inspectores: inspVal ? inspVal.split(',').map(x => x.trim()).filter(Boolean) : [],
+                subinspectores: subVal ? subVal.split(',').map(x => x.trim()).filter(Boolean) : [],
+                salida1: leerBloqueSalidaForm(1),
+                salida2: leerBloqueSalidaForm(2),
+                salida3: leerBloqueSalidaForm(3),
+                zona,
+                etiquetas: Array.from(etiquetasSeleccionadas),
+                requiereTecnica,
+                tecnicas: requiereTecnica === 'Sí' ? Array.from(tecnicasSeleccionadas) : [],
+                vehiculos: Array.from(vehiculosSeleccionados),
+                herramientas: Array.from(herramientasSeleccionadas),
+                notas
+            };
+
+            if (editId) {
+                const idx = salidas.findIndex(s => s.id === editId);
+                if (idx !== -1) salidas[idx] = nueva;
+                mostrarToast('Salida actualizada');
+            } else {
+                salidas.push(nueva);
+                mostrarToast('Salida guardada');
+            }
+
+            guardarEnStorage();
+            limpiarFormulario();
+            renderizarHistorial();
+            renderizarVistaPreviaInforme();
+            if (autodescargaJSON) exportarJSON();
+        }
+
+        function limpiarFormulario() {
+            const form = document.getElementById('form-salida');
+            if (form) form.reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('form-titulo').textContent = 'Registrar nueva salida';
+            document.getElementById('btn-cancelar-edicion').classList.add('hidden');
+            etiquetasSeleccionadas.clear();
+            tecnicasSeleccionadas.clear();
+            vehiculosSeleccionados.clear();
+            herramientasSeleccionadas.clear();
+            establecerFechaHoraActual();
+            actualizarVisibilidadTecnica();
+            renderizarTodoFormulario();
+        }
+
+        function cancelarEdicion() {
+            limpiarFormulario();
+            mostrarToast('Edición cancelada');
+        }
+
+        function editarSalida(id) {
+            const s = salidas.find(x => x.id === id);
+            if (!s) return;
+            cambiarPestana('nueva');
+            document.getElementById('edit-id').value = s.id;
+            document.getElementById('form-titulo').textContent = 'Editar salida';
+            document.getElementById('btn-cancelar-edicion').classList.remove('hidden');
+            document.getElementById('fecha').value = s.fecha || fechaHoyISO();
+            document.getElementById('hora').value = s.hora || '';
+            document.getElementById('guardia').value = s.guardia || 'Guardia A';
+            document.getElementById('sal-parque').value = (s.parques || []).join(', ');
+            document.getElementById('sal-inspector').value = (s.inspectores || []).join(', ');
+            document.getElementById('sal-subinspector').value = (s.subinspectores || []).join(', ');
+            [1, 2, 3].forEach(n => {
+                const sal = s['salida' + n] || {};
+                ['jefe', 'conductor', 'b1', 'b2', 'b3', 'conductor2', 'ae'].forEach(r => {
+                    const el = document.getElementById(`s${n}-${r}`);
+                    if (el) el.value = Array.isArray(sal[r]) ? sal[r].join(', ') : '';
+                });
+            });
+            document.getElementById('zona').value = s.zona || '';
+            document.getElementById('requiere-tecnica').value = s.requiereTecnica || 'No';
+            document.getElementById('notas').value = s.notas || '';
+            etiquetasSeleccionadas = new Set(s.etiquetas || []);
+            tecnicasSeleccionadas = new Set(s.tecnicas || []);
+            vehiculosSeleccionados = new Set(s.vehiculos || []);
+            herramientasSeleccionadas = new Set(s.herramientas || []);
+            actualizarVisibilidadTecnica();
+            renderizarTodoFormulario();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function eliminarSalida(id) {
+            abrirModal('Eliminar salida', '¿Seguro que quieres borrar esta salida?', () => {
+                salidas = salidas.filter(s => s.id !== id);
+                guardarEnStorage();
+                renderizarHistorial();
+                renderizarVistaPreviaInforme();
+                mostrarToast('Salida eliminada');
+            });
+        }
+
+        // --- FUNCIONES DE PRÁCTICAS ---
+        function guardarPractica(event) {
+            event.preventDefault();
+            const editId = document.getElementById('edit-practica-id')?.value || '';
+            const fecha = document.getElementById('practica-fecha')?.value || fechaHoyISO();
+            const guardia = document.getElementById('practica-guardia')?.value || 'Guardia A';
+            const notas = (document.getElementById('practica-notas')?.value || '').trim();
+
+            const nueva = {
+                id: editId || ('pra-' + Date.now()),
+                fecha,
+                guardia,
+                tipos: Array.from(practicaTiposSeleccionados),
+                tecnicas: Array.from(practicaTecnicasSeleccionadas),
+                herramientas: Array.from(practicaHerramientasSeleccionadas),
+                notas
+            };
+
+            if (editId) {
+                const idx = practicas.findIndex(p => p.id === editId);
+                if (idx !== -1) practicas[idx] = nueva;
+                mostrarToast('Práctica actualizada');
+            } else {
+                practicas.push(nueva);
+                mostrarToast('Práctica guardada');
+            }
+
+            guardarEnStorage();
+            limpiarFormularioPractica();
+            renderizarListaPracticas();
+            renderizarVistaPreviaInforme();
+            if (autodescargaJSON) exportarJSON();
+        }
+
+        function limpiarFormularioPractica() {
+            const form = document.getElementById('form-practica');
+            if (form) form.reset();
+            document.getElementById('edit-practica-id').value = '';
+            document.getElementById('form-practica-titulo').textContent = 'Registrar práctica';
+            document.getElementById('btn-cancelar-practica').classList.add('hidden');
+            practicaTiposSeleccionados.clear();
+            practicaTecnicasSeleccionadas.clear();
+            practicaHerramientasSeleccionadas.clear();
+            establecerFechaHoraActual();
+            renderizarChipsTiposPractica();
+            renderizarChipsPracticaTecnicas();
+            renderizarChipsHerramientas('practica');
+        }
+
+        function cancelarEdicionPractica() {
+            limpiarFormularioPractica();
+            mostrarToast('Edición cancelada');
+        }
+
+        function editarPractica(id) {
+            const p = practicas.find(x => x.id === id);
+            if (!p) return;
+            cambiarPestana('practica');
+            document.getElementById('edit-practica-id').value = p.id;
+            document.getElementById('form-practica-titulo').textContent = 'Editar práctica';
+            document.getElementById('btn-cancelar-practica').classList.remove('hidden');
+            document.getElementById('practica-fecha').value = p.fecha || fechaHoyISO();
+            document.getElementById('practica-guardia').value = p.guardia || 'Guardia A';
+            document.getElementById('practica-notas').value = p.notas || '';
+            practicaTiposSeleccionados = new Set(p.tipos || []);
+            practicaTecnicasSeleccionadas = new Set(p.tecnicas || []);
+            practicaHerramientasSeleccionadas = new Set(p.herramientas || []);
+            renderizarChipsTiposPractica();
+            renderizarChipsPracticaTecnicas();
+            renderizarChipsHerramientas('practica');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function eliminarPractica(id) {
+            abrirModal('Eliminar práctica', '¿Seguro que quieres borrar esta práctica?', () => {
+                practicas = practicas.filter(p => p.id !== id);
+                guardarEnStorage();
+                renderizarListaPracticas();
+                renderizarVistaPreviaInforme();
+                mostrarToast('Práctica eliminada');
+            });
+        }
+
+        function renderizarListaPracticas() {
+            const cont = document.getElementById('lista-practicas');
+            const cnt = document.getElementById('contador-practicas');
+            if (cnt) cnt.textContent = `${practicas.length} ${practicas.length === 1 ? 'práctica' : 'prácticas'}`;
+            if (!cont) return;
+            if (!practicas.length) {
+                cont.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-400">No hay prácticas registradas todavía.</div>';
+                return;
+            }
+            const ordenadas = [...practicas].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+            cont.innerHTML = ordenadas.map(p => `
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                        <span class="text-sm font-extrabold text-slate-900">📅 ${formatearFechaES(p.fecha)} · ${escaparHTML(p.guardia || '')}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="editarPractica('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">✏️ Editar</button>
+                            <button type="button" onclick="eliminarPractica('${p.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">🗑️ Borrar</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-xs">
+                        ${(p.tipos || []).map(t => `<span class="bg-red-50 text-red-700 border border-red-200 font-semibold px-2.5 py-0.5 rounded-full">${escaparHTML(t)}</span>`).join('')}
+                        ${(p.tecnicas || []).map(t => `<span class="bg-amber-50 text-amber-800 border border-amber-200 font-semibold px-2.5 py-0.5 rounded-full">🛠 ${escaparHTML(t)}</span>`).join('')}
+                        ${(p.herramientas || []).map(h => `<span class="bg-slate-100 text-slate-700 border border-slate-200 font-semibold px-2.5 py-0.5 rounded-full">🔧 ${escaparHTML(h)}</span>`).join('')}
+                    </div>
+                    ${p.notas ? `<p class="text-xs text-slate-600 whitespace-pre-line">${escaparHTML(p.notas)}</p>` : ''}
+                    ${renderizarVinculosFecha(p.fecha, 'practica')}
+                </div>`).join('');
+        }
+
+        // --- FUNCIONES DE PEÑA (MENÚ) ---
+        function renderizarChipsMenu() {
+            const renderGrupo = (id, items, setSel, claseSel, tipo) => {
+                const cont = document.getElementById(id);
+                if (!cont) return;
+                cont.innerHTML = '';
+                Array.from(new Set(items || [])).forEach(plato => {
+                    const chip = crearChipInteractivo(
+                        plato,
+                        setSel.has(plato),
+                        claseSel,
+                        (nombre) => {
+                            if (setSel.has(nombre)) setSel.delete(nombre);
+                            else setSel.add(nombre);
+                            renderizarChipsMenu();
+                        },
+                        (nombre) => editarEtiquetaMenu(tipo, nombre),
+                        (nombre) => eliminarEtiquetaMenu(tipo, nombre)
+                    );
+                    cont.appendChild(chip);
+                });
+            };
+            renderGrupo('contenedor-chips-almuerzo', etiquetasAlmuerzo, almuerzoSeleccionados, 'chip-tecnica-selected', 'almuerzo');
+            renderGrupo('contenedor-chips-cena', etiquetasCena, cenaSeleccionados, 'chip-vehiculo-selected', 'cena');
+        }
+
+        function agregarMenuEtiquetaRapida(tipo) {
+            const input = document.getElementById(tipo === 'cena' ? 'nuevo-cena-rapido' : 'nuevo-almuerzo-rapido');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return mostrarToast('Escribe un plato');
+            const lista = tipo === 'cena' ? etiquetasCena : etiquetasAlmuerzo;
+            const setSel = tipo === 'cena' ? cenaSeleccionados : almuerzoSeleccionados;
+            if (!lista.includes(val)) lista.push(val);
+            setSel.add(val);
+            input.value = '';
+            guardarEnStorage();
+            renderizarChipsMenu();
+        }
+
+        function editarEtiquetaMenu(tipo, nombreAntiguo) {
+            abrirModalEditarChip(`Editar plato de ${tipo}`, nombreAntiguo, (nuevoNombre) => {
+                if (nuevoNombre === nombreAntiguo) return;
+                if (tipo === 'cena') {
+                    etiquetasCena = Array.from(new Set(etiquetasCena.map(x => x === nombreAntiguo ? nuevoNombre : x)));
+                    if (cenaSeleccionados.has(nombreAntiguo)) { cenaSeleccionados.delete(nombreAntiguo); cenaSeleccionados.add(nuevoNombre); }
+                } else {
+                    etiquetasAlmuerzo = Array.from(new Set(etiquetasAlmuerzo.map(x => x === nombreAntiguo ? nuevoNombre : x)));
+                    if (almuerzoSeleccionados.has(nombreAntiguo)) { almuerzoSeleccionados.delete(nombreAntiguo); almuerzoSeleccionados.add(nuevoNombre); }
+                }
+                guardarEnStorage();
+                renderizarChipsMenu();
+            });
+        }
+
+        function eliminarEtiquetaMenu(tipo, nombre) {
+            abrirModal('Eliminar plato', `¿Eliminar «${nombre}» de la lista?`, () => {
+                if (tipo === 'cena') {
+                    etiquetasCena = etiquetasCena.filter(x => x !== nombre);
+                    cenaSeleccionados.delete(nombre);
+                } else {
+                    etiquetasAlmuerzo = etiquetasAlmuerzo.filter(x => x !== nombre);
+                    almuerzoSeleccionados.delete(nombre);
+                }
+                guardarEnStorage();
+                renderizarChipsMenu();
+            });
+        }
+
+        function guardarMenu(event) {
+            event.preventDefault();
+            const editId = document.getElementById('edit-menu-id')?.value || '';
+            const fecha = document.getElementById('menu-fecha')?.value || fechaHoyISO();
+            const guardia = document.getElementById('menu-guardia')?.value || 'Guardia A';
+            const precio = document.getElementById('menu-precio')?.value;
+            const notas = (document.getElementById('menu-notas')?.value || '').trim();
+            const nuevo = {
+                id: editId || ('menu-' + Date.now()),
+                fecha,
+                guardia,
+                precio: precio !== '' ? Number(precio) : '',
+                almuerzo: Array.from(almuerzoSeleccionados),
+                cena: Array.from(cenaSeleccionados),
+                notas
+            };
+            if (editId) {
+                const idx = menus.findIndex(m => m.id === editId);
+                if (idx !== -1) menus[idx] = nuevo;
+                mostrarToast('Peña actualizada');
+            } else {
+                menus.push(nuevo);
+                mostrarToast('Peña guardada');
+            }
+            guardarEnStorage();
+            limpiarFormularioMenu();
+            renderizarListaMenus();
+            renderizarVistaPreviaInforme();
+            if (autodescargaJSON) exportarJSON();
+        }
+
+        function limpiarFormularioMenu() {
+            const form = document.getElementById('form-menu');
+            if (form) form.reset();
+            document.getElementById('edit-menu-id').value = '';
+            document.getElementById('form-menu-titulo').textContent = 'Registrar peña de guardia';
+            document.getElementById('btn-cancelar-menu').classList.add('hidden');
+            almuerzoSeleccionados.clear();
+            cenaSeleccionados.clear();
+            establecerFechaHoraActual();
+            renderizarChipsMenu();
+        }
+
+        function cancelarEdicionMenu() {
+            limpiarFormularioMenu();
+            mostrarToast('Edición cancelada');
+        }
+
+        function editarMenu(id) {
+            const m = menus.find(x => x.id === id);
+            if (!m) return;
+            cambiarPestana('menu');
+            document.getElementById('edit-menu-id').value = m.id;
+            document.getElementById('form-menu-titulo').textContent = 'Editar peña de guardia';
+            document.getElementById('btn-cancelar-menu').classList.remove('hidden');
+            document.getElementById('menu-fecha').value = m.fecha || fechaHoyISO();
+            document.getElementById('menu-guardia').value = m.guardia || 'Guardia A';
+            document.getElementById('menu-precio').value = m.precio !== undefined ? m.precio : '';
+            document.getElementById('menu-notas').value = m.notas || '';
+            almuerzoSeleccionados = new Set(m.almuerzo || []);
+            cenaSeleccionados = new Set(m.cena || []);
+            renderizarChipsMenu();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function eliminarMenu(id) {
+            abrirModal('Eliminar peña', '¿Seguro que quieres borrar esta peña?', () => {
+                menus = menus.filter(m => m.id !== id);
+                guardarEnStorage();
+                renderizarListaMenus();
+                renderizarVistaPreviaInforme();
+                mostrarToast('Peña eliminada');
+            });
+        }
+
+        function renderizarListaMenus() {
+            const cont = document.getElementById('lista-menus');
+            const cnt = document.getElementById('contador-menus');
+            if (cnt) cnt.textContent = `${menus.length} ${menus.length === 1 ? 'peña' : 'peñas'}`;
+            if (!cont) return;
+            if (!menus.length) {
+                cont.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-400">No hay peñas registradas todavía.</div>';
+                return;
+            }
+            const ordenados = [...menus].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+            cont.innerHTML = ordenados.map(m => `
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                        <span class="text-sm font-extrabold text-slate-900">📅 ${formatearFechaES(m.fecha)} · ${escaparHTML(m.guardia || '')} ${(m.precio !== '' && m.precio !== null && m.precio !== undefined) ? `· <span class="text-emerald-700">${Number(m.precio).toFixed(2).replace('.', ',')} €</span>` : ''}</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="editarMenu('${m.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">✏️ Editar</button>
+                            <button type="button" onclick="eliminarMenu('${m.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">🗑️ Borrar</button>
+                        </div>
+                    </div>
+                    ${(m.almuerzo || []).length ? `<div class="text-xs text-amber-900"><strong>🍽️ Almuerzo:</strong> ${escaparHTML(m.almuerzo.join(', '))}</div>` : ''}
+                    ${(m.cena || []).length ? `<div class="text-xs text-indigo-900"><strong>🌙 Cena:</strong> ${escaparHTML(m.cena.join(', '))}</div>` : ''}
+                    ${m.notas ? `<p class="text-xs text-slate-600 whitespace-pre-line">${escaparHTML(m.notas)}</p>` : ''}
+                    ${renderizarVinculosFecha(m.fecha, 'menu')}
+                </div>`).join('');
+        }
+
+        // --- HISTORIAL Y RENDERIZADO DE SALIDAS ---
+        function actualizarSelectEtiquetasFiltro() {
+            const selHer = document.getElementById('inf-filtro-herramienta');
+            if (selHer) {
+                const prev = selHer.value;
+                const unicos = Array.from(new Set([...(herramientas || []), ...salidas.flatMap(s => s.herramientas || []), ...practicas.flatMap(p => p.herramientas || [])].filter(Boolean))).sort((a, b) => a.localeCompare(b, 'es'));
+                selHer.innerHTML = '<option value="">Todas las herramientas</option>' + unicos.map(h => `<option value="${escaparHTML(h)}">${escaparHTML(h)}</option>`).join('');
+                if (prev && unicos.includes(prev)) selHer.value = prev;
+            }
+        }
+
+        function limpiarFiltros() {
+            const ft = document.getElementById('filtro-texto');
+            if (ft) ft.value = '';
+            renderizarHistorial();
+        }
+
+        function renderizarTarjetaSalida(s) {
+            return `
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                    <span class="text-sm font-extrabold text-slate-900">📅 ${formatearFechaES(s.fecha)} · ${escaparHTML(s.hora || '')} — ${escaparHTML(s.zona || 'Sin zona')}</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${esSalidaNocturna(s.hora) ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'}">${esSalidaNocturna(s.hora) ? 'Nocturna' : 'Diurna'}</span>
+                        <button type="button" onclick="editarSalida('${s.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">✏️ Editar</button>
+                        <button type="button" onclick="eliminarSalida('${s.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">🗑️ Borrar</button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-xs">
+                    <span class="bg-slate-100 text-slate-700 font-semibold px-2.5 py-0.5 rounded-full">${escaparHTML(s.guardia || '')}</span>
+                    ${(s.etiquetas || []).map(e => `<span class="bg-red-50 text-red-700 border border-red-200 font-semibold px-2.5 py-0.5 rounded-full">${escaparHTML(e)}</span>`).join('')}
+                    ${s.requiereTecnica === 'Sí' ? (s.tecnicas || []).map(t => `<span class="bg-amber-50 text-amber-800 border border-amber-200 font-semibold px-2.5 py-0.5 rounded-full">🛠 ${escaparHTML(t)}</span>`).join('') : ''}
+                    ${(s.vehiculos || []).map(v => `<span class="bg-slate-800 text-white font-semibold px-2.5 py-0.5 rounded-full">🚒 ${escaparHTML(v)}</span>`).join('')}
+                    ${(s.herramientas || []).map(h => `<span class="bg-slate-100 text-slate-700 border border-slate-200 font-semibold px-2.5 py-0.5 rounded-full">🔧 ${escaparHTML(h)}</span>`).join('')}
+                </div>
+                ${s.notas ? `<p class="text-xs text-slate-600 whitespace-pre-line">${escaparHTML(s.notas)}</p>` : ''}
+                ${renderizarVinculosFecha(s.fecha, 'salida')}
+            </div>`;
+        }
+
+        function renderizarHistorial() {
+            const listaPestana = document.getElementById('lista-salidas-pestana');
+            const listaHist = document.getElementById('lista-salidas');
+            const texto = (document.getElementById('filtro-texto')?.value || '').trim().toLowerCase();
+            const fHer = document.getElementById('inf-filtro-herramienta')?.value || '';
+
+            const ordenadas = [...salidas].sort((a, b) => `${b.fecha || ''} ${b.hora || ''}`.localeCompare(`${a.fecha || ''} ${a.hora || ''}`));
+            const htmlTodas = ordenadas.length
+                ? ordenadas.map(renderizarTarjetaSalida).join('')
+                : '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-400">No hay salidas registradas todavía.</div>';
+
+            if (listaPestana) listaPestana.innerHTML = htmlTodas;
+
+            if (listaHist) {
+                const filtradas = ordenadas.filter(s => {
+                    if (fHer && !(s.herramientas || []).includes(fHer)) return false;
+                    if (!texto) return true;
+                    const blob = [s.zona, s.notas, s.guardia, ...(s.parques || []), ...(s.inspectores || []), ...(s.subinspectores || []), ...(s.etiquetas || []), ...(s.tecnicas || [])].join(' ').toLowerCase();
+                    return blob.includes(texto);
+                });
+                listaHist.innerHTML = filtradas.length
+                    ? filtradas.map(renderizarTarjetaSalida).join('')
+                    : '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-slate-400">No hay salidas que coincidan con la búsqueda.</div>';
+            }
+            actualizarBadgeTotal();
+        }
+
+        function renderizarEstadisticas() {
+            const mesActual = fechaHoyISO().slice(0, 7);
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('stat-total', salidas.length);
+            setTxt('stat-mes', salidas.filter(s => (s.fecha || '').startsWith(mesActual)).length);
+            setTxt('stat-tecnica', salidas.filter(s => s.requiereTecnica === 'Sí').length);
+            setTxt('stat-nocturnas', salidas.filter(s => esSalidaNocturna(s.hora)).length);
+            setTxt('stat-practicas-total', practicas.length);
+            setTxt('stat-practicas-mes', practicas.filter(p => (p.fecha || '').startsWith(mesActual)).length);
+            setTxt('stat-menus-total', menus.length);
+        }
+
         function actualizarVisibilidadTecnica() {
             const sel = document.getElementById('requiere-tecnica');
             const bloque = document.getElementById('bloque-cual-tecnica');
