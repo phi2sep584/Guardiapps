@@ -1233,7 +1233,6 @@
         const STORAGE_CUADRANTE_CAMPOS = 'bomberos_cuadrante_campos_v1';
         const STORAGE_CUADRANTE_ETIQUETAS = 'bomberos_cuadrante_etiquetas_v1';
         const STORAGE_CUADRANTES = 'bomberos_cuadrantes_v1';
-
         const ETIQUETAS_POR_DEFECTO = ['Incendio urbano', 'Incendio forestal', 'Rescate / Tráfico', 'Asistencia técnica / Agua', 'Apertura de vivienda', 'Sanitario / Apoyo', 'Falsa alarma', 'Otros'];
         const TECNICAS_POR_DEFECTO = ['Ventilación', 'Excarcelación', 'Rescate en altura', 'Saneamiento', 'Contención / Derrames'];
         const VEHICULOS_POR_DEFECTO = ['BUP', 'BNP', 'AEA', 'FSV', 'UPC'];
@@ -1332,6 +1331,7 @@
                 if (typeof renderizarEstadisticas === 'function') renderizarEstadisticas();
             } else if (tabId === 'nueva' || tabId === 'practica') {
                 if (typeof vincularDropdownsPersonalizados === 'function') vincularDropdownsPersonalizados();
+                if (tabId === 'nueva' && typeof renderizarHistorial === 'function') renderizarHistorial();
             }
         }
 
@@ -1346,6 +1346,7 @@
                 if (typeof renderizarListaPracticas === 'function') renderizarListaPracticas();
                 if (typeof renderizarChipsMenu === 'function') renderizarChipsMenu();
                 if (typeof renderizarListaMenus === 'function') renderizarListaMenus();
+                if (typeof renderizarHistorial === 'function') renderizarHistorial();
                 if (typeof actualizarVisibilidadTecnica === 'function') actualizarVisibilidadTecnica();
                 if (typeof actualizarSelectEtiquetasFiltro === 'function') actualizarSelectEtiquetasFiltro();
                 if (typeof actualizarBadgeTotal === 'function') actualizarBadgeTotal();
@@ -1954,6 +1955,196 @@
             const ft = document.getElementById('filtro-texto');
             if (ft) ft.value = '';
             renderizarHistorial();
+        }
+
+        // --- FUNCIONES DE SALIDAS ---
+        function agregarMandoSalida(grupo) {
+            const id = grupo === 'parque' ? 'sal-parque' : (grupo === 'inspector' ? 'sal-inspector' : 'sal-subinspector');
+            const el = document.getElementById(id);
+            if (!el) return;
+            const v = el.value.trim();
+            if (!v) return mostrarToast('Escribe un nombre para añadir');
+            if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
+            const ya = etiquetasCuadrante[grupo].includes(v);
+            if (!ya) {
+                etiquetasCuadrante[grupo].push(v);
+                guardarEnStorage();
+                actualizarDatalistsCuadrante();
+            }
+            mostrarToast(ya ? `«${v}» ya estaba en la lista` : `«${v}» añadido a la lista`);
+        }
+
+        function agregarRolSalidaRapido(num, rol) {
+            const el = document.getElementById(`s${num}-${rol}`);
+            if (!el) return;
+            const v = el.value.trim();
+            if (!v) return mostrarToast('Escribe un nombre para añadir');
+            const grupo = rol === 'jefe' ? 'jd' : (rol === 'cu' ? 'cu' : (rol === 'umsi' ? 'umsi' : 'resto'));
+            if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
+            const ya = etiquetasCuadrante[grupo].includes(v);
+            if (!ya) {
+                etiquetasCuadrante[grupo].push(v);
+                guardarEnStorage();
+                actualizarDatalistsCuadrante();
+            }
+            mostrarToast(ya ? `«${v}» ya estaba en la lista` : `«${v}» añadido a la lista`);
+        }
+
+        function guardarSalida(event) {
+            event.preventDefault();
+            const errEt = document.getElementById('etiquetas-error');
+            if (!etiquetasSeleccionadas.size) {
+                if (errEt) errEt.classList.remove('hidden');
+                mostrarToast('Elige al menos un tipo de salida');
+                return;
+            }
+            if (errEt) errEt.classList.add('hidden');
+
+            const editId = document.getElementById('edit-id')?.value || '';
+            const fecha = document.getElementById('fecha')?.value || fechaHoyISO();
+            const hora = document.getElementById('hora')?.value || '00:00';
+            const guardia = document.getElementById('guardia')?.value || 'Guardia A';
+            const zona = (document.getElementById('zona')?.value || '').trim();
+            const requiereTecnica = document.getElementById('requiere-tecnica')?.value || 'No';
+            const notas = (document.getElementById('notas')?.value || '').trim();
+
+            const leerListaInput = (id, grupo) => {
+                const el = document.getElementById(id);
+                const val = el ? el.value.trim() : '';
+                const arr = normalizarListaCuad(val);
+                if (grupo && arr.length) {
+                    if (!Array.isArray(etiquetasCuadrante[grupo])) etiquetasCuadrante[grupo] = [];
+                    arr.forEach(x => { if (!etiquetasCuadrante[grupo].includes(x)) etiquetasCuadrante[grupo].push(x); });
+                }
+                return arr;
+            };
+
+            const leerSalidaDotacion = (n) => {
+                const roles = n === 1
+                    ? ['jefe', 'conductor', 'b1', 'b2', 'b3', 'conductor2', 'ae', 'cu', 'umsi']
+                    : ['jefe', 'conductor', 'b1', 'b2', 'b3', 'conductor2', 'ae'];
+                const obj = {};
+                roles.forEach(r => {
+                    const g = r === 'jefe' ? 'jd' : (r === 'cu' ? 'cu' : (r === 'umsi' ? 'umsi' : 'resto'));
+                    const arr = leerListaInput(`s${n}-${r}`, g);
+                    if (arr.length) obj[r] = arr;
+                });
+                return obj;
+            };
+
+            const nueva = {
+                id: editId || ('sal-' + Date.now()),
+                fecha,
+                hora,
+                nocturna: esSalidaNocturna(hora),
+                guardia,
+                parques: leerListaInput('sal-parque', 'parque'),
+                inspectores: leerListaInput('sal-inspector', 'inspector'),
+                subinspectores: leerListaInput('sal-subinspector', 'subinspector'),
+                salida1: leerSalidaDotacion(1),
+                salida2: leerSalidaDotacion(2),
+                salida3: leerSalidaDotacion(3),
+                zona,
+                etiquetas: Array.from(etiquetasSeleccionadas),
+                requiereTecnica,
+                tecnicas: requiereTecnica === 'Sí' ? Array.from(tecnicasSeleccionadas) : [],
+                vehiculos: Array.from(vehiculosSeleccionados),
+                herramientas: Array.from(herramientasSeleccionadas),
+                notas
+            };
+
+            if (editId) {
+                const idx = salidas.findIndex(s => s.id === editId);
+                if (idx !== -1) salidas[idx] = nueva;
+                mostrarToast('Salida actualizada');
+            } else {
+                salidas.push(nueva);
+                mostrarToast('Salida guardada');
+            }
+
+            guardarEnStorage();
+            actualizarDatalistsCuadrante();
+            actualizarSelectEtiquetasFiltro();
+            limpiarFormulario();
+            renderizarHistorial();
+            renderizarVistaPreviaInforme();
+            if (autodescargaJSON) exportarJSON();
+        }
+
+        function limpiarFormulario() {
+            const form = document.getElementById('form-salida');
+            if (form) form.reset();
+            const editEl = document.getElementById('edit-id');
+            if (editEl) editEl.value = '';
+            const tit = document.getElementById('form-titulo');
+            if (tit) tit.textContent = 'Registrar nueva salida';
+            const btnCancel = document.getElementById('btn-cancelar-edicion');
+            if (btnCancel) btnCancel.classList.add('hidden');
+            const errEt = document.getElementById('etiquetas-error');
+            if (errEt) errEt.classList.add('hidden');
+            etiquetasSeleccionadas.clear();
+            tecnicasSeleccionadas.clear();
+            vehiculosSeleccionados.clear();
+            herramientasSeleccionadas.clear();
+            establecerFechaHoraActual();
+            actualizarVisibilidadTecnica();
+            renderizarChipsEtiquetas();
+            renderizarChipsTecnicas();
+            renderizarChipsVehiculos();
+            renderizarChipsHerramientas('salida');
+        }
+
+        function cancelarEdicion() {
+            limpiarFormulario();
+            mostrarToast('Edición cancelada');
+        }
+
+        function editarSalida(id) {
+            const s = salidas.find(x => x.id === id);
+            if (!s) return;
+            cambiarPestana('nueva');
+            document.getElementById('edit-id').value = s.id;
+            document.getElementById('form-titulo').textContent = 'Editar salida';
+            document.getElementById('btn-cancelar-edicion').classList.remove('hidden');
+            document.getElementById('fecha').value = s.fecha || fechaHoyISO();
+            document.getElementById('hora').value = s.hora || '';
+            document.getElementById('guardia').value = s.guardia || 'Guardia A';
+            document.getElementById('zona').value = s.zona || '';
+            document.getElementById('requiere-tecnica').value = s.requiereTecnica || 'No';
+            document.getElementById('notas').value = s.notas || '';
+
+            const setVal = (idEl, arr) => { const el = document.getElementById(idEl); if (el) el.value = (arr || []).join(', '); };
+            setVal('sal-parque', s.parques);
+            setVal('sal-inspector', s.inspectores);
+            setVal('sal-subinspector', s.subinspectores);
+            [1, 2, 3].forEach(n => {
+                const sal = s[`salida${n}`] || {};
+                const roles = n === 1
+                    ? ['jefe', 'conductor', 'b1', 'b2', 'b3', 'conductor2', 'ae', 'cu', 'umsi']
+                    : ['jefe', 'conductor', 'b1', 'b2', 'b3', 'conductor2', 'ae'];
+                roles.forEach(r => setVal(`s${n}-${r}`, sal[r]));
+            });
+
+            etiquetasSeleccionadas = new Set(s.etiquetas || []);
+            tecnicasSeleccionadas = new Set(s.tecnicas || []);
+            vehiculosSeleccionados = new Set(s.vehiculos || []);
+            herramientasSeleccionadas = new Set(s.herramientas || []);
+            actualizarVisibilidadTecnica();
+            renderizarChipsEtiquetas();
+            renderizarChipsTecnicas();
+            renderizarChipsVehiculos();
+            renderizarChipsHerramientas('salida');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function eliminarSalida(id) {
+            abrirModal('Eliminar salida', '¿Seguro que quieres borrar esta salida?', () => {
+                salidas = salidas.filter(s => s.id !== id);
+                guardarEnStorage();
+                renderizarHistorial();
+                renderizarVistaPreviaInforme();
+                mostrarToast('Salida eliminada');
+            });
         }
 
         function renderizarTarjetaSalida(s) {
@@ -2817,7 +3008,7 @@
             const cont = document.getElementById('contenedor-chips-form');
             if (!cont) return;
             cont.innerHTML = '';
-            const items = Array.from(new Set(etiquetas || []));
+            const items = Array.from(new Set(etiquetas || [])).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
             items.forEach(et => {
                 const chip = crearChipInteractivo(
                     et,
@@ -2888,7 +3079,7 @@
             const cont = document.getElementById('contenedor-chips-tecnicas');
             if (!cont) return;
             cont.innerHTML = '';
-            const items = Array.from(new Set(tecnicas || []));
+            const items = Array.from(new Set(tecnicas || [])).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
             items.forEach(tec => {
                 const chip = crearChipInteractivo(
                     tec,
@@ -2910,7 +3101,7 @@
             const cont = document.getElementById('contenedor-chips-practica-tecnicas');
             if (!cont) return;
             cont.innerHTML = '';
-            const items = Array.from(new Set(tecnicas || []));
+            const items = Array.from(new Set(tecnicas || [])).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
             items.forEach(tec => {
                 const chip = crearChipInteractivo(
                     tec,
@@ -3989,39 +4180,18 @@
             const cont = document.createElement('div');
             cont.style.padding = '16px';
             cont.style.fontFamily = 'Inter, sans-serif';
-            cont.innerHTML = `<h2 style="font-size:18px;font-weight:800;margin-bottom:4px;color:#0f172a;">Guardiapps — Historial de Salidas</h2><p style="font-size:11px;color:#64748b;margin-bottom:14px;">Generado el ${formatearFechaES(fechaHoyISO())} · Total: ${salidas.length}</p>` +
-                [...salidas].sort((a,b)=>`${b.fecha||''} ${b.hora||''}`.localeCompare(`${a.fecha||''} ${a.hora||''}`)).map(s=>`<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:10px;page-break-inside:avoid;"><div style="font-size:12px;font-weight:700;color:#0f172a;">${formatearFechaES(s.fecha)} · ${s.hora||''} (${esSalidaNocturna(s.hora)?'Nocturna':'Diurna'}) — ${escaparHTML(s.zona||'')}</div><div style="font-size:11px;color:#475569;margin-top:2px;">${escaparHTML(s.guardia||'')} · Tipos: ${escaparHTML((s.etiquetas||[]).join(', '))}${s.requiereTecnica==='Sí'?` · Técnicas: ${escaparHTML((s.tecnicas||[]).join(', '))}`:''}</div>${s.notas?`<div style="font-size:11px;color:#334155;margin-top:6px;background:#f8fafc;padding:6px 8px;border-radius:6px;">${escaparHTML(s.notas)}</div>`:''}</div>`).join('');
-            html2pdf().set({ margin: 10, filename: `historial_guardiapps_${fechaHoyISO()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(cont).save().then(()=>mostrarToast('PDF descargado'));
+            const res = construirHTMLInforme('todo', '', '', '');
+            cont.innerHTML = res.html;
+            cont.querySelectorAll('[data-pdf-hide="true"]').forEach(el => el.remove());
+            html2pdf().set({
+                margin: 10,
+                filename: `informe_guardiapps_${fechaHoyISO()}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'], before: '.pdf-page-break', avoid: '.pdf-no-break' }
+            }).from(cont).save().then(() => mostrarToast('Informe PDF descargado'));
         }
-
-        function cargarDatosEjemplo() {
-            abrirModal('Cargar datos de ejemplo', 'Se añadirán salidas de ejemplo a tu registro actual.', () => {
-                const hoy = new Date(), f = (d) => { const x = new Date(hoy); x.setDate(x.getDate()-d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
-                const ej = [
-                    { id:'ej-1', fecha:f(1), hora:'23:15', nocturna:true, requiereTecnica:'Sí', tecnicas:['Ventilación'], guardia:'Guardia A', parques:['Parque Norte'], vehiculos:['BUP'], zona:'Polígono Industrial Este', etiquetas:['Incendio urbano'], notas:'Fuego controlado en cuadro eléctrico exterior.' },
-                    { id:'ej-2', fecha:f(3), hora:'10:40', nocturna:false, requiereTecnica:'Sí', tecnicas:['Excarcelación'], guardia:'Guardia B', parques:['Parque Centro'], vehiculos:['FSV'], zona:'Circunvalación km 8', etiquetas:['Rescate / Tráfico'], notas:'Estabilización de vehículo y excarcelación.' },
-                    { id:'ej-3', fecha:f(6), hora:'02:05', nocturna:true, requiereTecnica:'Sí', tecnicas:['Saneamiento'], guardia:'Guardia A', parques:['Parque Norte'], vehiculos:['BNP'], zona:'Barrio Centro', etiquetas:['Asistencia técnica / Agua'], notas:'Achique de agua en local comercial.' }
-                ];
-                ej.forEach(x => { if (!salidas.some(s=>s.id===x.id)) salidas.push(x); });
-                guardarEnStorage(); renderizarHistorial(); mostrarToast('Datos de ejemplo cargados');
-            });
-        }
-
-        function solicitarBorradoTotal() {
-            if (!salidas.length) return mostrarToast('El historial ya está vacío');
-            abrirModal('Borrar todas las salidas', 'Esta acción eliminará permanentemente todas las salidas guardadas.', () => {
-                salidas = []; guardarEnStorage(); renderizarHistorial(); mostrarToast('Historial borrado');
-            });
-        }
-
-        function abrirModal(titulo, mensaje, onConfirm) {
-            document.getElementById('modal-titulo').textContent = titulo;
-            document.getElementById('modal-mensaje').textContent = mensaje;
-            accionModalConfirmar = onConfirm;
-            document.getElementById('modal-btn-confirmar').onclick = () => { if (typeof accionModalConfirmar === 'function') accionModalConfirmar(); cerrarModal(); };
-            document.getElementById('modal-confirm').classList.remove('hidden');
-        }
-        function cerrarModal() { document.getElementById('modal-confirm').classList.add('hidden'); accionModalConfirmar = null; }
 
         function abrirModalOpcionesChip(nombre, onEditar, onEliminar) {
             const modal = document.getElementById('modal-opciones-chip');
@@ -4058,8 +4228,9 @@
             btnGuardar.onclick = () => {
                 const nuevo = input.value.trim();
                 if (!nuevo) return mostrarToast('El nombre no puede estar vacío');
-                if (typeof accionGuardarEdicionChip === 'function') accionGuardarEdicionChip(nuevo);
+                const cb = accionGuardarEdicionChip;
                 cerrarModalEditar();
+                if (typeof cb === 'function') cb(nuevo);
             };
             input.onkeydown = (e) => {
                 if (e.key === 'Enter') {
